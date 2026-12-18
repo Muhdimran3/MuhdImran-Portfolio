@@ -149,7 +149,7 @@ test.describe('about', () => {
     await expect(second).toHaveCSS('opacity', '1');
     await page.mouse.move(0, 0);
     await expect(second).toHaveCSS('opacity', '0');
-    await page.getByRole('link', { name: site.hero.secondaryCta }).focus();
+    await page.getByRole('link', { name: site.hero.secondaryCta, exact: true }).focus();
     await page.keyboard.press('Tab');
     await expect(swap).toBeFocused();
     await expect(second).toHaveCSS('opacity', '1');
@@ -305,5 +305,66 @@ test.describe('achievements', () => {
     const img = (await card.getByRole('img').boundingBox())!;
     const h3 = (await card.getByRole('heading').boundingBox())!;
     expect(img.x + img.width).toBeLessThanOrEqual(h3.x);
+  });
+});
+
+test.describe('contact', () => {
+  const f = site.contact.form;
+
+  test('fields are labelled, required and limited like the Phase 5 schema', async ({ page }) => {
+    await page.goto('/');
+    const name = page.getByLabel(f.nameLabel);
+    await expect(name).toHaveAttribute('placeholder', f.namePlaceholder);
+    await expect(name).toHaveAttribute('autocomplete', 'name');
+    await expect(name).toHaveAttribute('minlength', '2');
+    await expect(name).toHaveAttribute('maxlength', '80');
+    const email = page.getByLabel(f.emailLabel, { exact: true });
+    await expect(email).toHaveAttribute('type', 'email');
+    await expect(email).toHaveAttribute('autocomplete', 'email');
+    const msg = page.getByLabel(f.messageLabel);
+    await expect(msg).toHaveAttribute('minlength', '10');
+    await expect(msg).toHaveAttribute('maxlength', '2000');
+    for (const el of [name, email, msg]) await expect(el).toHaveAttribute('required', '');
+  });
+
+  test('submitting keeps the message out of the URL and offers a mailto link', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel(f.nameLabel).fill('Test Recruiter');
+    await page.getByLabel(f.emailLabel, { exact: true }).fill('recruiter@example.com');
+    await page.getByLabel(f.messageLabel).fill('We would like to talk about a role.');
+    await page.getByRole('button', { name: f.submit }).click();
+    await expect(page).not.toHaveURL(/\?/);
+    const status = page.getByRole('status');
+    await expect(status).toContainText(f.notReady);
+    await expect(status.getByRole('link')).toHaveAttribute('href', `mailto:${profile.email}`);
+  });
+
+  test('link cards show label, value and the right href', async ({ page }) => {
+    await page.goto('/');
+    for (const l of site.contact.links) {
+      const link = page.locator('#contact a', { hasText: l.value });
+      await expect(link).toContainText(l.label);
+      await expect(link).toHaveAttribute('href', l.href);
+      if (l.download) await expect(link).toHaveAttribute('download', '');
+    }
+  });
+
+  test('form is beside the link cards on desktop and above them on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const form = page.locator('#contact form');
+    const cards = page.locator('#contact a', { hasText: site.contact.links[0].value });
+    expect((await cards.boundingBox())!.x).toBeGreaterThan((await form.boundingBox())!.x + (await form.boundingBox())!.width - 1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fb = (await form.boundingBox())!;
+    expect((await cards.boundingBox())!.y).toBeGreaterThanOrEqual(fb.y + fb.height);
+  });
+
+  test('footer shows copyright and location in muted text', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toContainText(site.footer.copyright);
+    await expect(footer).toContainText(profile.location);
+    await expect(footer).toHaveCSS('color', 'rgb(160, 168, 188)');
   });
 });

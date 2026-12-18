@@ -4,6 +4,7 @@ import { profile } from "@content/profile";
 import { site } from "@content/site";
 import { SITE_URL } from "@/lib/site";
 import { Nav } from "@/components/nav/Nav";
+import { Footer } from "@/components/Footer";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         <Nav items={site.nav} logo={site.logo} menu={site.menu} />
         {children}
+        <Footer copyright={site.footer.copyright} location={profile.location} />
       </body>
     </html>
   );

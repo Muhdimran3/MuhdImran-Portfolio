@@ -6,6 +6,7 @@ import { projects } from '@content/projects';
 import { achievements } from '@content/achievements';
 import { About } from '@/components/sections/About';
 import { Achievements } from '@/components/sections/Achievements';
+import { Contact } from '@/components/sections/Contact';
 import { Hero } from '@/components/sections/Hero';
 import { Projects } from '@/components/sections/Projects';
 import { Timeline } from '@/components/sections/Timeline';
@@ -18,6 +19,7 @@ export default function Home() {
       <Timeline experience={experience} education={education} copy={site.timeline} />
       <Projects projects={projects} copy={site.projects} />
       <Achievements achievements={achievements} copy={site.achievements} />
+      <Contact pitch={profile.openTo} email={profile.email} copy={site.contact} />
     </main>
   );
 }
