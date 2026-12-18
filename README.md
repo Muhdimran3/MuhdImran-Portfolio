@@ -12,6 +12,7 @@ All text lives in `content/`. To add a project or certificate, edit the matching
 
 ```bash
 npm install
+npx playwright install chromium   # once, for npm run test:smoke
 cp .env.example .env.local   # fill in your own keys; never commit this file
 npm run dev
 ```

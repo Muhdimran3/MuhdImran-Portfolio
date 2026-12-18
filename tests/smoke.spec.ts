@@ -107,9 +107,12 @@ test.describe('design system', () => {
   });
 
   test('unknown routes return a themed 404', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     const res = await page.goto('/does-not-exist');
     expect(res?.status()).toBe(404);
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 26)');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   });
 });
 
