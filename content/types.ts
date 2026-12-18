@@ -2,6 +2,8 @@
 
 export type Link = { label: string; href: string };
 
+export type Img = { src: string; alt: string; width: number; height: number };
+
 export type Profile = {
   name: string;            // first line of the hero name (ExtraBold)
   nameSecondLine: string;  // second line of the hero name (Light 300)
@@ -58,7 +60,9 @@ export type Project = {
   work: { title: string; body: string }[];   // "Frontend work" / "What I built" bullets
   workHeading: string;
   results: { value: string; label: string }[];
-  images: { src: string; alt: string; caption?: string; kind: 'screen' | 'phone' }[];
+  images: (Img & { caption?: string; kind: 'screen' | 'phone' })[];
+  cardTeam?: string;       // short team note on the featured card, e.g. "team of 4"
+  highlight?: string;      // second meta line on the featured card
   links: { repo?: string; demo?: string; video?: string };
 };
 
@@ -70,8 +74,49 @@ export type Achievement = {
   date: string;            // ISO date
   location?: string;
   description?: string;
-  image?: string;          // event photo
-  preview: string;         // certificate image preview
+  image?: Img;             // event photo
+  preview: Img;            // certificate image preview
+  certificateTitle?: string; // certificate card title when it differs from `title`
   file: string;            // certificate PDF
   projectSlug?: string;
+};
+
+export type NavItem = { id: string; label: string };
+
+export type ContactLink = { label: string; value: string; href: string; download?: boolean };
+
+// UI copy from the approved mockup: section headings, labels, alt text.
+export type SiteCopy = {
+  logo: { text: string; homeLabel: string };
+  nav: NavItem[];
+  menu: { open: string; close: string; title: string };
+  hero: { background: Img; portrait: Img; primaryCta: string; secondaryCta: string };
+  about: { eyebrow: string; photo: Img; swapPhoto: Img; swapLabel: string; stackLabel: string };
+  timeline: { eyebrow: string; heading: string };
+  projects: { eyebrow: string; heading: string; caseStudy: string; github: string };
+  achievements: {
+    eyebrow: string;
+    heading: string;
+    awardLabel: string;
+    viewCertificate: string;
+    seeProject: string;
+    view: string;
+    certificatesLabel: string;
+  };
+  contact: {
+    eyebrow: string;
+    heading: string;
+    form: {
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      submit: string;
+      notReady: string;
+    };
+    links: ContactLink[];
+  };
+  footer: { copyright: string };
 };
