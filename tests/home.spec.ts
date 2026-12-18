@@ -368,3 +368,33 @@ test.describe('contact', () => {
     await expect(footer).toHaveCSS('color', 'rgb(160, 168, 188)');
   });
 });
+
+test.describe('contact without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('submitting before the page is interactive never puts the message in the URL', async ({ page }) => {
+    const f = site.contact.form;
+    await page.goto('/');
+    await page.getByLabel(f.nameLabel).fill('Test Recruiter');
+    await page.getByLabel(f.emailLabel, { exact: true }).fill('recruiter@example.com');
+    await page.getByLabel(f.messageLabel).fill('A private message about a role.');
+    await page.getByLabel(f.messageLabel).press('Control+Enter');
+    await page.getByLabel(f.nameLabel).press('Enter');
+    await expect(page).not.toHaveURL(/\?/);
+    await expect(page.getByRole('button', { name: f.submit })).toBeDisabled();
+    await expect(page.locator('#contact').getByRole('link', { name: profile.email }).first()).toBeVisible();
+  });
+});
+
+test.describe('menu sheet on rotation', () => {
+  test('widening past 960px with the sheet open closes it and leaves the page usable', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/');
+    await page.getByRole('button', { name: site.menu.open }).click();
+    await expect(page.getByRole('dialog', { name: site.menu.title })).toBeVisible();
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(page.locator('dialog')).not.toHaveAttribute('open', '');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact', exact: true }).click({ timeout: 3000 });
+    await expect(page).toHaveURL(/#contact$/);
+  });
+});

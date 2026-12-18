@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { NavItem, SiteCopy } from '@content/types';
 
 type Props = { items: NavItem[]; menu: SiteCopy['menu'] };
@@ -13,6 +13,17 @@ const roundButton =
 // restoration on close; Tab is wrapped by hand so focus never leaves the sheet.
 export function MobileMenu({ items, menu }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+
+  // The sheet lives inside a desk:hidden wrapper. If the screen widens past 960px while it
+  // is open (tablet rotation), close it, or it stays modal at 0×0 and blocks the page.
+  useEffect(() => {
+    const desk = window.matchMedia('(min-width: 60rem)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) dialog.current?.close();
+    };
+    desk.addEventListener('change', onChange);
+    return () => desk.removeEventListener('change', onChange);
+  }, []);
 
   const wrapFocus = (e: KeyboardEvent<HTMLDialogElement>) => {
     if (e.key !== 'Tab' || !dialog.current) return;
