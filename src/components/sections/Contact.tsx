@@ -26,7 +26,7 @@ export function Contact({ pitch, email, copy }: Props) {
                   className="flex min-h-16 items-center justify-between gap-3 rounded-[20px] border border-border bg-surface px-5 py-3.5"
                 >
                   <span className="flex min-w-0 items-center gap-3.5">
-                    <ContactIcon icon={l.icon} />
+                    <ContactIcon icon={l.icon} logo={l.logo} />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-[13px] text-text-muted">{l.label}</span>
                       <span className="font-semibold [overflow-wrap:anywhere]">{l.value}</span>
