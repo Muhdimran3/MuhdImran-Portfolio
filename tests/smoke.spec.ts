@@ -112,3 +112,27 @@ test.describe('design system', () => {
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 26)');
   });
 });
+
+test.describe('metadata', () => {
+  test('comes from content/profile.ts with an absolute share image', async ({ page, request }) => {
+    await page.goto('/');
+    const meta = (sel: string) => page.locator(sel).getAttribute('content');
+    await expect(page).toHaveTitle(profile.seo.title);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(await meta('meta[name="description"]')).toBe(profile.seo.description);
+    expect(await meta('meta[property="og:title"]')).toBe(profile.seo.title);
+    expect(await meta('meta[property="og:description"]')).toBe(profile.seo.description);
+    expect(await meta('meta[property="og:type"]')).toBe('website');
+    expect(await meta('meta[property="og:url"]')).toMatch(/^https:\/\/muhdimran\.vercel\.app\/?$/);
+    expect(await meta('meta[property="og:image"]')).toBe(
+      'https://muhdimran.vercel.app/about/profile-square.jpg',
+    );
+    expect(await meta('meta[property="og:image:width"]')).toBe('1080');
+    expect(await meta('meta[property="og:image:height"]')).toBe('1080');
+    expect(await meta('meta[property="og:image:alt"]')).toBe(profile.fullName);
+    expect(await meta('meta[name="twitter:card"]')).toBe('summary');
+    const img = await request.get('/about/profile-square.jpg');
+    expect(img.status()).toBe(200);
+    expect(img.headers()['content-type']).toBe('image/jpeg');
+  });
+});
