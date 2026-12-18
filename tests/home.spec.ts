@@ -104,3 +104,74 @@ test.describe('nav', () => {
     expect(eyebrow.y).toBeGreaterThanOrEqual(pill.y + pill.height);
   });
 });
+
+import { stack } from '../content/stack';
+
+const cols = (page: Page, sel: string) =>
+  page.locator(sel).evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+
+test.describe('about', () => {
+  test('shows heading, bio and highlight cards from content', async ({ page }) => {
+    await page.goto('/');
+    const about = page.locator('#about');
+    await expect(about.getByRole('heading', { level: 2 })).toHaveText(profile.aboutHeading);
+    await expect(about.getByText(profile.about[0])).toBeVisible();
+    for (const h of profile.highlights) {
+      await expect(about.getByText(h.title, { exact: true })).toBeVisible();
+      await expect(about.getByText(h.caption, { exact: true })).toBeVisible();
+    }
+    const accent = profile.highlights.find((h) => h.accent)!;
+    await expect(about.getByText(accent.title, { exact: true })).toHaveCSS('color', 'rgb(242, 164, 92)');
+  });
+
+  test('has one tile per stack item, in content order', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.getByRole('list', { name: site.about.stackLabel }).getByRole('listitem');
+    await expect(tiles).toHaveText(stack.map((s) => s.name));
+  });
+
+  test('stack grid has 3, 6 and 7 columns on phone, tablet and desktop', async ({ page }) => {
+    const sel = 'ul[aria-label="Tech stack"]';
+    for (const [w, n] of [[390, 3], [768, 6], [1440, 7]] as const) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto('/');
+      expect(await cols(page, sel), `${w}px`).toBe(n);
+    }
+  });
+
+  test('photo swaps on hover, keyboard focus and tap', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const swap = page.getByRole('button', { name: site.about.swapLabel });
+    const second = page.getByRole('img', { name: site.about.swapPhoto.alt });
+    await expect(second).toHaveCSS('opacity', '0');
+    await swap.hover();
+    await expect(second).toHaveCSS('opacity', '1');
+    await page.mouse.move(0, 0);
+    await expect(second).toHaveCSS('opacity', '0');
+    await page.getByRole('link', { name: site.hero.secondaryCta }).focus();
+    await page.keyboard.press('Tab');
+    await expect(swap).toBeFocused();
+    await expect(second).toHaveCSS('opacity', '1');
+    await swap.click();
+    await expect(swap).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('tiles lift on hover, and stay still with reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    // Tailwind 4 moves elements with the `translate` property, not `transform`, so measure position instead.
+    const tile = page.getByRole('list', { name: site.about.stackLabel }).getByRole('listitem').first();
+    // Page-relative y: hovering scrolls the tile into view, so viewport-relative boxes move.
+    const docY = () => tile.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await tile.scrollIntoViewIfNeeded();
+    const restY = await docY();
+    await tile.hover();
+    await expect(tile).toHaveCSS('border-color', 'rgb(242, 164, 92)');
+    await expect.poll(docY).toBeCloseTo(restY - 2, 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.mouse.move(0, 0);
+    await tile.hover();
+    await expect.poll(docY).toBeCloseTo(restY, 0);
+  });
+});
