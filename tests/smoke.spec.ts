@@ -25,3 +25,90 @@ test.describe('home page', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   });
 });
+
+// Exact values from docs/design.md
+const TOKENS: Record<string, string> = {
+  '--bg': '#0B0F1A',
+  '--surface': '#141A29',
+  '--surface-2': '#1C2438',
+  '--border': '#252E44',
+  '--input-border': '#2E3854',
+  '--text': '#ECEEF4',
+  '--text-soft': '#C9CEDB',
+  '--text-muted': '#A0A8BC',
+  '--placeholder': '#7D869C',
+  '--accent': '#F2A45C',
+  '--on-accent': '#1A1206',
+  '--accent-tint': 'rgba(242,164,92,0.14)',
+  '--accent-tint-border': 'rgba(242,164,92,0.4)',
+};
+test.describe('design system', () => {
+  test('defines every token from docs/design.md', async ({ page }) => {
+    await page.goto('/');
+    // Compare resolved colours, not strings: the CSS minifier may rewrite
+    // rgba(242,164,92,0.14) as #f2a45c24.
+    for (const [name, value] of Object.entries(TOKENS)) {
+      const [raw, actual, expected] = await page.evaluate(
+        ([n, v]) => {
+          const raw = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+          const probe = document.createElement('div');
+          document.body.append(probe);
+          probe.style.color = `var(${n})`;
+          const a = getComputedStyle(probe).color;
+          probe.style.color = v;
+          const e = getComputedStyle(probe).color;
+          probe.remove();
+          return [raw, a, e];
+        },
+        [name, value],
+      );
+      expect(raw, `${name} is defined`).not.toBe('');
+      expect(actual, name).toBe(expected);
+    }
+  });
+
+  test('body uses the tokens and Hanken Grotesk', async ({ page }) => {
+    await page.goto('/');
+    const body = page.locator('body');
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 15, 26)');
+    await expect(body).toHaveCSS('color', 'rgb(236, 238, 244)');
+    expect(await body.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Hanken Grotesk');
+    await expect(page.locator('main p')).toHaveCSS('color', 'rgb(160, 168, 188)'); // text-text-muted
+  });
+
+  test('stays dark when the OS prefers a light scheme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 26)');
+  });
+
+  test('body text is at least 16px on a 320px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    const size = await page
+      .locator('main p')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThanOrEqual(16);
+  });
+
+  test('keyboard focus shows an accent outline', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const a = document.createElement('a');
+      a.href = '#x';
+      a.textContent = 'focus probe';
+      document.body.prepend(a);
+    });
+    await page.keyboard.press('Tab');
+    const focused = page.locator('a', { hasText: 'focus probe' });
+    await expect(focused).toBeFocused();
+    await expect(focused).toHaveCSS('outline-style', 'solid');
+    await expect(focused).toHaveCSS('outline-color', 'rgb(242, 164, 92)');
+  });
+
+  test('unknown routes return a themed 404', async ({ page }) => {
+    const res = await page.goto('/does-not-exist');
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 26)');
+  });
+});

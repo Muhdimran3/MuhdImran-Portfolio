@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
+/* Design tokens: docs/design.md. The site is dark only; no light-scheme override. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --bg: #0B0F1A;
+  --surface: #141A29;
+  --surface-2: #1C2438;
+  --border: #252E44;
+  --input-border: #2E3854;
+  --text: #ECEEF4;
+  --text-soft: #C9CEDB;
+  --text-muted: #A0A8BC;
+  --placeholder: #7D869C;
+  --accent: #F2A45C;
+  --on-accent: #1A1206;
+  --accent-tint: rgba(242, 164, 92, 0.14);
+  --accent-tint-border: rgba(242, 164, 92, 0.4);
+
+  --section-py: clamp(64px, 8cqw, 120px);
+  --section-px: clamp(20px, 6cqw, 112px);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-input-border: var(--input-border);
+  --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
+  --color-text-muted: var(--text-muted);
+  --color-placeholder: var(--placeholder);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-border: var(--accent-tint-border);
+
+  --font-sans: var(--font-hanken-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-pill: 999px;
+  --radius-card: 24px;
+  --radius-image: 14px;
+  --radius-plate: 12px;
+
+  --container-content: 1200px;
+
+  --text-hero: clamp(46px, 7.2vw, 96px);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.035em;
+  --text-h2: clamp(30px, 3.6vw, 46px);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.03em;
+  --text-eyebrow: 15px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.6;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::placeholder {
+    color: var(--placeholder);
+  }
 }

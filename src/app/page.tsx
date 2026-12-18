@@ -4,8 +4,8 @@ import { profile } from '@content/profile';
 export default function Home() {
   return (
     <main>
-      <h1>{profile.fullName}</h1>
-      <p>{profile.title}</p>
+      <h1 className="font-extrabold tracking-[-0.03em]">{profile.fullName}</h1>
+      <p className="text-text-muted">{profile.title}</p>
     </main>
   );
 }
