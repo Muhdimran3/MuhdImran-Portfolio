@@ -175,3 +175,44 @@ test.describe('about', () => {
     await expect.poll(docY).toBeCloseTo(restY, 0);
   });
 });
+
+import { experience, education } from '../content/experience';
+import { formatRange } from '../src/lib/format';
+
+test.describe('timeline', () => {
+  test('lists experience then education with formatted dates and places', async ({ page }) => {
+    await page.goto('/');
+    const items = page.locator('#experience ol > li');
+    const entries = [...experience.map((e) => ({ name: e.company, ...e })), ...education.map((e) => ({ name: e.school, ...e }))];
+    await expect(items).toHaveCount(entries.length);
+    for (const [i, e] of entries.entries()) {
+      await expect(items.nth(i).getByRole('heading', { level: 3 })).toHaveText(e.name);
+      await expect(items.nth(i)).toContainText(formatRange(e.start, e.end));
+      await expect(items.nth(i)).toContainText(e.location);
+    }
+  });
+
+  test('Deloitte card shows role · unit, every highlight and every tool chip', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#experience ol > li').first();
+    const d = experience[0];
+    await expect(card).toContainText(`${d.role} · ${d.unit}`);
+    await expect(card.getByRole('listitem')).toHaveText([...d.highlights, ...d.tools]);
+  });
+
+  test('IIUM card shows its description', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#experience')).toContainText(education[0].description!);
+  });
+
+  test('dates sit in a 200px column on desktop and above the card on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const date = page.locator('#experience ol > li > :first-child').first();
+    const card = page.locator('#experience ol > li > article').first();
+    expect((await card.boundingBox())!.x - (await date.boundingBox())!.x).toBeGreaterThanOrEqual(240);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const d = (await date.boundingBox())!;
+    expect(d.y + d.height).toBeLessThanOrEqual((await card.boundingBox())!.y);
+  });
+});

@@ -1,0 +1,90 @@
+import type { Education, Experience, SiteCopy } from '@content/types';
+import { formatRange } from '@/lib/format';
+import { Chip } from '@/components/ui/Chip';
+import { LogoPlate } from '@/components/ui/LogoPlate';
+import { Section } from '@/components/ui/Section';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+
+type Props = { experience: Experience[]; education: Education[]; copy: SiteCopy['timeline'] };
+
+type Entry = {
+  key: string;
+  name: string;
+  subtitle: string;
+  logo: string;
+  start: string;
+  end: string;
+  location: string;
+  highlights?: string[];
+  tools?: string[];
+  description?: string;
+};
+
+// Layout from home-page.mockup.html lines 158–248: date column beside cards on desktop, stacked on phones.
+export function Timeline({ experience, education, copy }: Props) {
+  const entries: Entry[] = [
+    ...experience.map((e) => ({
+      key: `${e.company}-${e.start}`,
+      name: e.company,
+      subtitle: e.unit ? `${e.role} · ${e.unit}` : e.role,
+      logo: e.logo,
+      start: e.start,
+      end: e.end,
+      location: e.location,
+      highlights: e.highlights,
+      tools: e.tools,
+    })),
+    ...education.map((e) => ({
+      key: `${e.school}-${e.start}`,
+      name: e.school,
+      subtitle: e.award,
+      logo: e.logo,
+      start: e.start,
+      end: e.end,
+      location: e.location,
+      description: e.description,
+    })),
+  ];
+
+  return (
+    <Section id="experience" labelledBy="experience-heading" className="pb-[clamp(72px,8vw,128px)]">
+      <div className="flex flex-col gap-10">
+        <SectionHeader eyebrow={copy.eyebrow} heading={copy.heading} headingId="experience-heading" />
+        <ol className="flex flex-col gap-5">
+          {entries.map((e) => (
+            <li key={e.key} className="grid gap-3 desk:grid-cols-[200px_minmax(0,1fr)] desk:gap-10">
+              <div className="flex flex-col gap-1 pt-1.5">
+                <span className="text-[15px] font-semibold text-text">{formatRange(e.start, e.end)}</span>
+                <span className="text-sm text-text-muted">{e.location}</span>
+              </div>
+              <article className="flex flex-col gap-4 rounded-[20px] border border-border bg-surface p-[clamp(18px,2.2vw,28px)]">
+                <div className="flex items-center gap-4">
+                  <LogoPlate src={e.logo} size={52} />
+                  <div className="flex flex-col">
+                    <h3 className="text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em]">{e.name}</h3>
+                    <span className="text-[15px] text-text-soft">{e.subtitle}</span>
+                  </div>
+                </div>
+                {e.highlights && (
+                  <ul className="flex list-disc flex-col gap-2 pl-5 text-text-soft">
+                    {e.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                )}
+                {e.tools && (
+                  <ul className="flex flex-wrap gap-2">
+                    {e.tools.map((t) => (
+                      <Chip key={t}>{t}</Chip>
+                    ))}
+                  </ul>
+                )}
+                {e.description && <p className="text-text-soft">{e.description}</p>}
+              </article>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+  );
+}
