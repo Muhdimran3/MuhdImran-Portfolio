@@ -73,7 +73,7 @@ test.describe('design system', () => {
     await expect(body).toHaveCSS('background-color', 'rgb(11, 15, 26)');
     await expect(body).toHaveCSS('color', 'rgb(236, 238, 244)');
     expect(await body.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Hanken Grotesk');
-    await expect(page.locator('main p')).toHaveCSS('color', 'rgb(160, 168, 188)'); // text-text-muted
+    await expect(page.getByText(profile.headline)).toHaveCSS('color', 'rgb(201, 206, 219)'); // text-soft
   });
 
   test('stays dark when the OS prefers a light scheme', async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe('design system', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/');
     const size = await page
-      .locator('main p')
+      .getByText(profile.headline)
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(size).toBeGreaterThanOrEqual(16);
   });
