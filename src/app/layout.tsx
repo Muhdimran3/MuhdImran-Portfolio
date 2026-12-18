@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import { profile } from "@content/profile";
+import { site } from "@content/site";
 import { SITE_URL } from "@/lib/site";
+import { Nav } from "@/components/nav/Nav";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -36,7 +38,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${hanken.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        <Nav items={site.nav} logo={site.logo} menu={site.menu} />
+        {children}
+      </body>
     </html>
   );
 }
