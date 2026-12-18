@@ -6,7 +6,7 @@ import type { Img } from '@content/types';
 
 type Props = { photo: Img; swapPhoto: Img; label: string };
 
-const sizes = '(min-width: 960px) 460px, 100vw';
+const sizes = '(min-width: 1024px) 460px, 100vw';
 
 // Crossfades to the second photo on hover (pointer devices only), keyboard focus,
 // or tap (toggle). The button is a transparent overlay so both photos stay real

@@ -10,10 +10,10 @@ type Props = { achievements: Achievement[]; copy: SiteCopy['achievements'] };
 
 function AwardCard({ a, copy }: { a: Achievement; copy: Props['copy'] }) {
   return (
-    <article className="grid gap-7 rounded-[20px] border border-[rgba(242,164,92,0.35)] bg-surface p-[clamp(16px,2vw,28px)] desk:grid-cols-[6fr_5fr] desk:gap-10">
+    <article className="grid gap-7 rounded-[20px] border border-[rgba(242,164,92,0.35)] bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[6fr_5fr] lg:gap-10">
       {a.image && (
         <div className="relative aspect-[4/3] overflow-hidden rounded-image">
-          <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 960px) 640px, 100vw" className="object-cover" />
+          <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
         </div>
       )}
       <div className="flex flex-col justify-center gap-4 px-2 py-1">

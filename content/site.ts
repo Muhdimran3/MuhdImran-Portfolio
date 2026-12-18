@@ -75,10 +75,10 @@ export const site: SiteCopy = {
       notReady: 'Sending from this form isn’t switched on yet. Please email me directly:',
     },
     links: [
-      { label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-      { label: 'LinkedIn', value: 'in/imran-mdali', href: profile.links.linkedin },
-      { label: 'GitHub', value: 'Muhdimran3', href: profile.links.github },
-      { label: 'Resume', value: 'Download CV (PDF)', href: profile.links.cv, download: true },
+      { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, icon: 'email' },
+      { label: 'LinkedIn', value: 'in/imran-mdali', href: profile.links.linkedin, icon: 'linkedin' },
+      { label: 'GitHub', value: 'Muhdimran3', href: profile.links.github, icon: 'github' },
+      { label: 'Resume', value: 'Download CV (PDF)', href: profile.links.cv, icon: 'resume', download: true },
     ],
   },
   // Static year: `new Date()` breaks prerendering under cacheComponents.

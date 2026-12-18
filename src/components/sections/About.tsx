@@ -10,7 +10,7 @@ type Props = { profile: Profile; stack: StackItem[]; copy: SiteCopy['about'] };
 export function About({ profile, stack, copy }: Props) {
   return (
     <Section id="about" labelledBy="about-heading" className="py-[var(--section-py)]">
-      <div className="grid grid-cols-1 gap-10 desk:grid-cols-[5fr_7fr] desk:items-center desk:gap-[72px]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-[72px]">
         <PhotoSwap photo={copy.photo} swapPhoto={copy.swapPhoto} label={copy.swapLabel} />
         <div className="flex flex-col gap-6">
           <SectionHeader eyebrow={copy.eyebrow} heading={profile.aboutHeading} headingId="about-heading" />
@@ -31,7 +31,7 @@ export function About({ profile, stack, copy }: Props) {
           </div>
           <div className="flex flex-col gap-3.5">
             <p className="text-[13px] font-semibold text-text-muted">{copy.stackLabel}</p>
-            <ul aria-label={copy.stackLabel} className="grid grid-cols-3 gap-[10px] sm:grid-cols-6 desk:grid-cols-7">
+            <ul aria-label={copy.stackLabel} className="grid grid-cols-3 gap-[10px] sm:grid-cols-6 lg:grid-cols-7">
               {stack.map((item) => (
                 <li
                   key={item.name}

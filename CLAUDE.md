@@ -47,6 +47,5 @@ Parallax hero (background, haze, portrait at different speeds), fade-up reveals,
 - Lighthouse 90+ (mobile) in all four scores; LCP < 2.5 s, CLS < 0.1, INP < 200 ms; home-page JS < 150 KB.
 
 ## Open items (ask Imran, don't guess)
-- `public/cv/Muhammad_Imran_Resume.pdf` — final resume PDF not added yet.
 - APAC Claims Platform team size (`content/projects.ts` TODO).
 - After launch: Pocket Doctor repo link (repo is private), Deloitte AI agents certificate, Food Delivery project.

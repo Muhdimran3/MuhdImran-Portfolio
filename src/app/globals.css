@@ -46,8 +46,7 @@
 
   --container-content: 1200px;
 
-  /* Mockup switches layout at 640px (sm) and 960px (desk). */
-  --breakpoint-desk: 60rem;
+  /* Breakpoints follow docs/architecture.md: Tailwind sm (640px, tablet) and lg (1024px, laptop). */
 
   --text-hero: clamp(46px, 7.2vw, 96px);
   --text-hero--line-height: 0.98;

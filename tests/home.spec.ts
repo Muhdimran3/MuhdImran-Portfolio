@@ -387,14 +387,82 @@ test.describe('contact without JavaScript', () => {
 });
 
 test.describe('menu sheet on rotation', () => {
-  test('widening past 960px with the sheet open closes it and leaves the page usable', async ({ page }) => {
-    await page.setViewportSize({ width: 820, height: 1180 });
+  test('widening past 640px with the sheet open closes it and leaves the page usable', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 960 });
     await page.goto('/');
     await page.getByRole('button', { name: site.menu.open }).click();
     await expect(page.getByRole('dialog', { name: site.menu.title })).toBeVisible();
-    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.setViewportSize({ width: 960, height: 600 });
     await expect(page.locator('dialog')).not.toHaveAttribute('open', '');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact', exact: true }).click({ timeout: 3000 });
     await expect(page).toHaveURL(/#contact$/);
+  });
+});
+
+// Breakpoints from docs/architecture.md: phone < 640, tablet 640–1023, laptop 1024+.
+test.describe('architecture breakpoints', () => {
+  const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+
+  test('pill from 640px, menu button below it, and the pill clears the logo', async ({ page }) => {
+    await page.setViewportSize({ width: 639, height: 900 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: site.menu.open })).toBeVisible();
+    await page.setViewportSize({ width: 640, height: 900 });
+    await expect(page.getByRole('button', { name: site.menu.open })).toBeHidden();
+    const pillHome = nav(page).getByRole('link', { name: 'Home', exact: true });
+    await expect(pillHome).toBeVisible();
+    const logo = (await nav(page).getByRole('link', { name: /^MI\./ }).boundingBox())!;
+    const pill = (await pillHome.boundingBox())!;
+    expect(pill.x).toBeGreaterThan(logo.x + logo.width);
+  });
+
+  test('tablet hero puts the portrait right of the name', async ({ page }) => {
+    for (const width of [640, 768]) {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto('/');
+      const portrait = (await box(page, '#home img[alt^="Muhammad Imran"]'));
+      const h1 = await box(page, 'h1');
+      expect(portrait.x, `${width}px`).toBeGreaterThanOrEqual(h1.x + h1.width - 1);
+    }
+  });
+
+  test('tablet keeps About, the featured project and Contact stacked, with the timeline beside its dates', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/');
+    const photo = await box(page, '#about button[aria-pressed]');
+    expect(photo.y + photo.height).toBeLessThanOrEqual((await box(page, '#about h2')).y);
+    const featured = page.locator('#projects article').first();
+    const shot = (await featured.getByRole('img').boundingBox())!;
+    expect(shot.y + shot.height).toBeLessThanOrEqual((await featured.getByRole('heading').boundingBox())!.y);
+    const form = await box(page, '#contact form');
+    expect((await box(page, '#contact ul')).y).toBeGreaterThanOrEqual(form.y + form.height);
+    const date = await box(page, '#experience ol > li > :first-child');
+    const card = await box(page, '#experience ol > li > article');
+    expect(card.x - date.x).toBeGreaterThanOrEqual(160);
+  });
+
+  test('laptop puts About, the featured project and Contact in two columns', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto('/');
+    const photo = await box(page, '#about button[aria-pressed]');
+    expect(photo.x + photo.width).toBeLessThanOrEqual((await box(page, '#about h2')).x);
+    const featured = page.locator('#projects article').first();
+    const shot = (await featured.getByRole('img').boundingBox())!;
+    expect(shot.x + shot.width).toBeLessThanOrEqual((await featured.getByRole('heading').boundingBox())!.x);
+    const form = await box(page, '#contact form');
+    expect((await box(page, '#contact ul')).x).toBeGreaterThanOrEqual(form.x + form.width);
+  });
+});
+
+test.describe('contact logos', () => {
+  test('email, LinkedIn and GitHub cards show their logo before the label', async ({ page }) => {
+    await page.goto('/');
+    for (const l of site.contact.links.filter((x) => x.icon !== 'resume')) {
+      const card = page.locator('#contact a', { hasText: l.value });
+      const icon = card.locator(`[data-icon="${l.icon}"]`);
+      await expect(icon).toBeVisible();
+      const label = (await card.getByText(l.label, { exact: true }).boundingBox())!;
+      expect((await icon.boundingBox())!.x).toBeLessThan(label.x);
+    }
   });
 });

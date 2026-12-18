@@ -20,7 +20,7 @@ type Entry = {
   description?: string;
 };
 
-// Layout from home-page.mockup.html lines 158–248: date column beside cards on desktop, stacked on phones.
+// Layout from home-page.mockup.html lines 158–248: date column beside cards from 640px (tablet), stacked on phones.
 export function Timeline({ experience, education, copy }: Props) {
   const entries: Entry[] = [
     ...experience.map((e) => ({
@@ -52,7 +52,7 @@ export function Timeline({ experience, education, copy }: Props) {
         <SectionHeader eyebrow={copy.eyebrow} heading={copy.heading} headingId="experience-heading" />
         <ol className="flex flex-col gap-5">
           {entries.map((e) => (
-            <li key={e.key} className="grid gap-3 desk:grid-cols-[200px_minmax(0,1fr)] desk:gap-10">
+            <li key={e.key} className="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
               <div className="flex flex-col gap-1 pt-1.5">
                 <span className="text-[15px] font-semibold text-text">{formatRange(e.start, e.end)}</span>
                 <span className="text-sm text-text-muted">{e.location}</span>

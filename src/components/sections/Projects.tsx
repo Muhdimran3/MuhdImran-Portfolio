@@ -23,14 +23,14 @@ function Featured({ project, copy }: { project: Project; copy: Props['copy'] }) 
   const shot = project.images[0];
   const meta = [project.role, project.cardTeam, project.date].filter(Boolean).join(' · ');
   return (
-    <article className="grid gap-10 rounded-card border border-border bg-surface p-[clamp(16px,2vw,28px)] desk:grid-cols-[7fr_5fr] desk:items-center desk:gap-12">
+    <article className="grid gap-10 rounded-card border border-border bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-12">
       <div className="overflow-hidden rounded-image border border-border bg-bg">
         <Image
           src={shot.src}
           alt={shot.alt}
           width={shot.width}
           height={shot.height}
-          sizes="(min-width: 960px) 680px, 100vw"
+          sizes="(min-width: 1024px) 680px, 100vw"
           className="block h-auto w-full"
         />
       </div>

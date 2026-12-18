@@ -8,21 +8,21 @@ type Props = { items: NavItem[]; menu: SiteCopy['menu'] };
 const roundButton =
   'inline-flex h-12 w-12 items-center justify-center rounded-pill border border-[rgba(236,238,244,0.14)] bg-[rgba(11,15,26,0.62)] text-text';
 
-// Phone and tablet (below 960px): menu button opening a full-screen modal <dialog>.
+// Phones (below 640px): menu button opening a full-screen modal <dialog>.
 // The native modal gives Escape-to-close, an inert page behind it and focus
 // restoration on close; Tab is wrapped by hand so focus never leaves the sheet.
 export function MobileMenu({ items, menu }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
-  // The sheet lives inside a desk:hidden wrapper. If the screen widens past 960px while it
+  // The sheet lives inside a sm:hidden wrapper. If the screen widens past 640px while it
   // is open (tablet rotation), close it, or it stays modal at 0×0 and blocks the page.
   useEffect(() => {
-    const desk = window.matchMedia('(min-width: 60rem)');
+    const wide = window.matchMedia('(min-width: 40rem)');
     const onChange = (e: MediaQueryListEvent) => {
       if (e.matches) dialog.current?.close();
     };
-    desk.addEventListener('change', onChange);
-    return () => desk.removeEventListener('change', onChange);
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
   }, []);
 
   const wrapFocus = (e: KeyboardEvent<HTMLDialogElement>) => {
@@ -40,7 +40,7 @@ export function MobileMenu({ items, menu }: Props) {
   };
 
   return (
-    <div className="desk:hidden">
+    <div className="sm:hidden">
       <button
         type="button"
         aria-label={menu.open}

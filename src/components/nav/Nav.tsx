@@ -6,7 +6,7 @@ import { NavPill } from './NavPill';
 type Props = { items: NavItem[]; logo: SiteCopy['logo']; menu: SiteCopy['menu'] };
 
 // The logo sits at the top of the page and scrolls away with the hero; the pill
-// (desktop) and the menu button (phones, tablets) stay fixed at the top right.
+// (640px+) and the menu button (phones) stay fixed at the top right.
 export function Nav({ items, logo, menu }: Props) {
   return (
     <nav aria-label="Main">
@@ -14,8 +14,12 @@ export function Nav({ items, logo, menu }: Props) {
         href="/#home"
         className="absolute top-5 left-[clamp(20px,4vw,56px)] z-50 inline-flex min-h-11 min-w-11 items-center text-[22px] font-extrabold tracking-[-0.02em]"
       >
-        {logo.text}
-        <span className="text-accent">.</span>
+        {/* One inline run, so the flex container doesn't split "MI" and "." into
+            separate items (Chromium then names the link "MI . Back to top"). */}
+        <span>
+          {logo.text}
+          <span className="text-accent">.</span>
+        </span>
         {/* Visible text stays part of the accessible name (WCAG 2.5.3): "MI. Back to top" */}
         <span className="sr-only"> {logo.homeLabel}</span>
       </Link>

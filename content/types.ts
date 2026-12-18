@@ -83,7 +83,13 @@ export type Achievement = {
 
 export type NavItem = { id: string; label: string };
 
-export type ContactLink = { label: string; value: string; href: string; download?: boolean };
+export type ContactLink = {
+  label: string;
+  value: string;
+  href: string;
+  icon: 'email' | 'linkedin' | 'github' | 'resume';
+  download?: boolean;
+};
 
 // UI copy from the approved mockup: section headings, labels, alt text.
 export type SiteCopy = {

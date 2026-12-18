@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { profile } from '../content/profile';
 
-// Spec widths plus the 320 and 2560 ends of the supported range
-const WIDTHS = [320, 360, 390, 768, 1024, 1440, 1920, 2560];
+// Spec widths, the 320 and 2560 ends, and both sides of the 640 and 1024 breakpoints
+const WIDTHS = [320, 360, 390, 639, 640, 700, 768, 1023, 1024, 1440, 1920, 2560];
 
 test.describe('home page', () => {
   for (const width of WIDTHS) {

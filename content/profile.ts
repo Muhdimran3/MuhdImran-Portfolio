@@ -22,7 +22,7 @@ export const profile: Profile = {
   links: {
     linkedin: 'http://www.linkedin.com/in/imran-mdali',
     github: 'https://github.com/Muhdimran3',
-    cv: '/cv/Muhammad_Imran_Resume_Junior_Software_Engineer.pdf', // Imran to confirm this is the final resume
+    cv: '/cv/Muhammad_Imran_Resume_Junior_Software_Engineer.pdf', // final resume, confirmed by Imran 2026-12-18
   },
   openTo:
     'Open to software engineer, full-stack and Java developer roles in Kuala Lumpur or remote, especially in fintech, insurtech and consulting.',
