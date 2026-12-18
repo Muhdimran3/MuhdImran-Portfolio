@@ -1,11 +1,25 @@
 import { profile } from '@content/profile';
+import { site } from '@content/site';
+import { stack } from '@content/stack';
+import { experience, education } from '@content/experience';
+import { projects } from '@content/projects';
+import { achievements } from '@content/achievements';
+import { About } from '@/components/sections/About';
+import { Achievements } from '@/components/sections/Achievements';
+import { Contact } from '@/components/sections/Contact';
+import { Hero } from '@/components/sections/Hero';
+import { Projects } from '@/components/sections/Projects';
+import { Timeline } from '@/components/sections/Timeline';
 
-// Placeholder until Phase 2 builds the hero and sections.
 export default function Home() {
   return (
     <main>
-      <h1 className="font-extrabold tracking-[-0.03em]">{profile.fullName}</h1>
-      <p className="text-text-muted">{profile.title}</p>
+      <Hero profile={profile} copy={site.hero} />
+      <About profile={profile} stack={stack} copy={site.about} />
+      <Timeline experience={experience} education={education} copy={site.timeline} />
+      <Projects projects={projects} copy={site.projects} />
+      <Achievements achievements={achievements} copy={site.achievements} />
+      <Contact pitch={profile.openTo} email={profile.email} copy={site.contact} />
     </main>
   );
 }

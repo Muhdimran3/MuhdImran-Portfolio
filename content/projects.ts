@@ -40,8 +40,12 @@ export const projects: Project[] = [
         alt: 'Exposure Radar dashboard: a typhoon over George Town, 1,104 policies affected and RM 750.1M at risk',
         caption: 'A typhoon over George Town with a 100 km radius: 1,104 policies affected, RM 750.1M at risk, and one city over its exposure limit.',
         kind: 'screen',
+        width: 1600,
+        height: 789,
       },
     ],
+    cardTeam: 'team of 4',
+    highlight: '5,000 policies across 18 APAC cities, under 5 ms per scenario',
     links: { repo: 'https://github.com/Muizz67/exposure-radar' },
   },
   {
@@ -70,7 +74,7 @@ export const projects: Project[] = [
       { value: '4', label: 'modules sharing only event contracts' },
     ],
     images: [
-      { src: '/projects/apac-claims/report-incident.webp', alt: 'APAC Claims Workbench: report an incident screen', kind: 'screen' },
+      { src: '/projects/apac-claims/report-incident.webp', alt: 'APAC Claims Workbench: report an incident screen', kind: 'screen', width: 1600, height: 792 },
     ],
     links: { repo: 'https://github.com/Muhdimran3/APAC-Claim-Platform' },
   },
@@ -100,11 +104,11 @@ export const projects: Project[] = [
       { value: '2', label: 'platforms from one Flutter codebase' },
     ],
     images: [
-      { src: '/projects/pocket-doctor/home.webp', alt: 'Pocket Doctor home screen', kind: 'phone' },
-      { src: '/projects/pocket-doctor/chat.webp', alt: 'Pocket Doctor symptom-checker chat', kind: 'phone' },
-      { src: '/projects/pocket-doctor/medicine-timer.webp', alt: 'Pocket Doctor medicine timer form', kind: 'phone' },
-      { src: '/projects/pocket-doctor/login.webp', alt: 'Pocket Doctor login screen', kind: 'phone' },
-      { src: '/projects/pocket-doctor/sign-up.webp', alt: 'Pocket Doctor sign-up screen', kind: 'phone' },
+      { src: '/projects/pocket-doctor/home.webp', alt: 'Pocket Doctor home screen', kind: 'phone', width: 432, height: 841 },
+      { src: '/projects/pocket-doctor/chat.webp', alt: 'Pocket Doctor symptom-checker chat', kind: 'phone', width: 432, height: 841 },
+      { src: '/projects/pocket-doctor/medicine-timer.webp', alt: 'Pocket Doctor medicine timer form', kind: 'phone', width: 440, height: 844 },
+      { src: '/projects/pocket-doctor/login.webp', alt: 'Pocket Doctor login screen', kind: 'phone', width: 434, height: 845 },
+      { src: '/projects/pocket-doctor/sign-up.webp', alt: 'Pocket Doctor sign-up screen', kind: 'phone', width: 430, height: 837 },
     ],
     links: {}, // repo is private until after launch; no link
   },

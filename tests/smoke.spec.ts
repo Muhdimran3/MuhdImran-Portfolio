@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { profile } from '../content/profile';
 
-// Spec widths plus the 320 and 2560 ends of the supported range
-const WIDTHS = [320, 360, 390, 768, 1024, 1440, 1920, 2560];
+// Spec widths, the 320 and 2560 ends, and both sides of the 640 and 1024 breakpoints
+const WIDTHS = [320, 360, 390, 639, 640, 700, 768, 1023, 1024, 1440, 1920, 2560];
 
 test.describe('home page', () => {
   for (const width of WIDTHS) {
@@ -73,7 +73,7 @@ test.describe('design system', () => {
     await expect(body).toHaveCSS('background-color', 'rgb(11, 15, 26)');
     await expect(body).toHaveCSS('color', 'rgb(236, 238, 244)');
     expect(await body.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Hanken Grotesk');
-    await expect(page.locator('main p')).toHaveCSS('color', 'rgb(160, 168, 188)'); // text-text-muted
+    await expect(page.getByText(profile.headline)).toHaveCSS('color', 'rgb(201, 206, 219)'); // text-soft
   });
 
   test('stays dark when the OS prefers a light scheme', async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe('design system', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/');
     const size = await page
-      .locator('main p')
+      .getByText(profile.headline)
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(size).toBeGreaterThanOrEqual(16);
   });
@@ -107,9 +107,12 @@ test.describe('design system', () => {
   });
 
   test('unknown routes return a themed 404', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     const res = await page.goto('/does-not-exist');
     expect(res?.status()).toBe(404);
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 15, 26)');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   });
 });
 
