@@ -3,7 +3,9 @@ import { site } from '@content/site';
 import { stack } from '@content/stack';
 import { experience, education } from '@content/experience';
 import { projects } from '@content/projects';
+import { achievements } from '@content/achievements';
 import { About } from '@/components/sections/About';
+import { Achievements } from '@/components/sections/Achievements';
 import { Hero } from '@/components/sections/Hero';
 import { Projects } from '@/components/sections/Projects';
 import { Timeline } from '@/components/sections/Timeline';
@@ -15,6 +17,7 @@ export default function Home() {
       <About profile={profile} stack={stack} copy={site.about} />
       <Timeline experience={experience} education={education} copy={site.timeline} />
       <Projects projects={projects} copy={site.projects} />
+      <Achievements achievements={achievements} copy={site.achievements} />
     </main>
   );
 }

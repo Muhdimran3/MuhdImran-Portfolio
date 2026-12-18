@@ -268,3 +268,42 @@ test.describe('projects', () => {
     expect(img.x + img.width).toBeLessThanOrEqual(h3.x);
   });
 });
+
+import { achievements } from '../content/achievements';
+import { formatDay } from '../src/lib/format';
+
+test.describe('achievements', () => {
+  const award = achievements.find((a) => a.kind === 'award')!;
+
+  test('award card shows photo, date pill, title, event, description and actions', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#achievements article').first();
+    await expect(card.getByRole('img', { name: award.image!.alt })).toBeVisible();
+    await expect(card).toContainText(`${site.achievements.awardLabel} · ${formatDay(award.date)}`);
+    await expect(card.getByRole('heading', { level: 3 })).toHaveText(award.title);
+    await expect(card).toContainText(`${award.event}, ${award.location}`);
+    await expect(card).toContainText(award.description!);
+    await expect(card.getByRole('link', { name: site.achievements.viewCertificate })).toHaveAttribute('href', award.file);
+    await expect(card.getByRole('link', { name: site.achievements.seeProject })).toHaveAttribute('href', `/projects/${award.projectSlug}`);
+  });
+
+  test('one certificate card per achievement, each opening its PDF', async ({ page }) => {
+    await page.goto('/');
+    const certs = page.getByRole('list', { name: site.achievements.certificatesLabel }).getByRole('link');
+    await expect(certs).toHaveCount(achievements.length);
+    for (const [i, a] of achievements.entries()) {
+      await expect(certs.nth(i)).toContainText(a.certificateTitle ?? a.title);
+      await expect(certs.nth(i)).toHaveAttribute('href', a.file);
+      await expect(certs.nth(i).getByRole('img', { name: a.preview.alt })).toBeVisible();
+    }
+  });
+
+  test('award photo is left of its text on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const card = page.locator('#achievements article').first();
+    const img = (await card.getByRole('img').boundingBox())!;
+    const h3 = (await card.getByRole('heading').boundingBox())!;
+    expect(img.x + img.width).toBeLessThanOrEqual(h3.x);
+  });
+});
