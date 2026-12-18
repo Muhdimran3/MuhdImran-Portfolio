@@ -463,6 +463,12 @@ test.describe('contact logos', () => {
       await expect(icon).toBeVisible();
       const label = (await card.getByText(l.label, { exact: true }).boundingBox())!;
       expect((await icon.boundingBox())!.x).toBeLessThan(label.x);
+      // Uses Imran's own logo file from public/logos/contact/, and it loaded.
+      expect(l.logo, l.label).toBe(`/logos/contact/${l.icon}.webp`);
+      const img = icon.locator('img');
+      await expect(img).toHaveAttribute('src', new RegExp(encodeURIComponent(l.logo!)));
+      await img.scrollIntoViewIfNeeded(); // lazy-loaded below the fold
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
   });
 });

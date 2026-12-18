@@ -88,6 +88,8 @@ export type ContactLink = {
   value: string;
   href: string;
   icon: 'email' | 'linkedin' | 'github' | 'resume';
+  /** Logo image from public/logos/contact/; cards without one use a built-in icon. */
+  logo?: string;
   download?: boolean;
 };
 
