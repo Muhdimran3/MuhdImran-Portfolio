@@ -216,3 +216,55 @@ test.describe('timeline', () => {
     expect(d.y + d.height).toBeLessThanOrEqual((await card.boundingBox())!.y);
   });
 });
+
+import { projects } from '../content/projects';
+
+test.describe('projects', () => {
+  const featured = projects.find((p) => p.featured)!;
+  const others = projects.filter((p) => !p.featured);
+
+  test('featured project comes first with pill, meta, chips and both buttons', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('#projects article');
+    await expect(cards).toHaveCount(projects.length);
+    const card = cards.first();
+    await expect(card.getByRole('heading', { level: 3 })).toHaveText(featured.name);
+    await expect(card).toContainText(featured.badge!);
+    await expect(card).toContainText(featured.tagline);
+    await expect(card).toContainText(`${featured.role} · ${featured.cardTeam} · ${featured.date}`);
+    await expect(card).toContainText(featured.highlight!);
+    await expect(card.getByRole('list').getByRole('listitem')).toHaveText(featured.stack);
+    await expect(card.getByRole('link', { name: site.projects.caseStudy })).toHaveAttribute('href', `/projects/${featured.slug}`);
+    await expect(card.getByRole('link', { name: site.projects.github })).toHaveAttribute('href', featured.links.repo!);
+  });
+
+  test('other projects follow in content order with at most four chips', async ({ page }) => {
+    await page.goto('/');
+    for (const [i, p] of others.entries()) {
+      const card = page.locator('#projects article').nth(i + 1);
+      await expect(card.getByRole('heading', { level: 3 })).toHaveText(p.name);
+      await expect(card).toContainText(`${p.role} · ${p.date}`);
+      await expect(card.getByRole('list').getByRole('listitem')).toHaveText(p.stack.slice(0, 4));
+      await expect(card.getByRole('link', { name: site.projects.caseStudy })).toHaveAttribute('href', `/projects/${p.slug}`);
+      await expect(card.getByRole('link', { name: site.projects.github })).toHaveCount(0);
+    }
+  });
+
+  test('Pocket Doctor shows its first two phone screens', async ({ page }) => {
+    await page.goto('/');
+    const pd = projects.find((p) => p.slug === 'pocket-doctor')!;
+    const card = page.locator('#projects article', { hasText: pd.name });
+    const phones = pd.images.filter((i) => i.kind === 'phone').slice(0, 2);
+    await expect(card.getByRole('img')).toHaveCount(2);
+    for (const img of phones) await expect(card.getByRole('img', { name: img.alt })).toBeVisible();
+  });
+
+  test('featured screenshot is left of its text on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const card = page.locator('#projects article').first();
+    const img = (await card.getByRole('img').boundingBox())!;
+    const h3 = (await card.getByRole('heading').boundingBox())!;
+    expect(img.x + img.width).toBeLessThanOrEqual(h3.x);
+  });
+});
