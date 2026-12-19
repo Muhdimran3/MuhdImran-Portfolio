@@ -45,11 +45,11 @@ export function Hero({ profile, copy }: Props) {
         />
         <div className="flex min-w-0 max-w-[640px] flex-col items-center gap-5 sm:items-start sm:pb-16 lg:max-w-[760px] lg:pb-[104px]">
           <p className="text-eyebrow font-semibold tracking-[-0.005em] text-accent">{profile.eyebrow}</p>
-          <h1 id="hero-name" className="text-hero font-extrabold">
+          <h1 id="hero-name" className="hero-rise text-hero font-extrabold">
             {profile.name}{' '}
             <span className="block font-light tracking-[-0.025em] text-[#B9C0D0]">{profile.nameSecondLine}</span>
           </h1>
-          <p className="max-w-[540px] text-[clamp(16px,1.6vw,19px)] text-text-soft">{profile.headline}</p>
+          <p className="hero-rise max-w-[540px] text-[clamp(16px,1.6vw,19px)] text-text-soft [animation-delay:80ms]">{profile.headline}</p>
           <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
             <ButtonLink href="/#projects" variant="primary" icon="arrow">
               {copy.primaryCta}

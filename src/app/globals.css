@@ -132,3 +132,20 @@
     }
   }
 }
+
+/* Hero name and pitch fade up once on load (docs/design.md § Motion). CSS only, so it never
+   waits for JavaScript; off under reduced motion. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+/* In the components layer so utilities such as [animation-delay:80ms] still win. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 0.5s ease-out both;
+    }
+  }
+}

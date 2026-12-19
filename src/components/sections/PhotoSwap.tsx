@@ -28,7 +28,7 @@ export function PhotoSwap({ photo, swapPhoto, label }: Props) {
         alt={swapPhoto.alt}
         fill
         sizes={sizes}
-        className="object-cover object-[50%_40%] opacity-0 transition-opacity duration-[450ms] peer-hover:opacity-100 peer-focus-visible:opacity-100 peer-aria-pressed:opacity-100"
+        className="object-cover object-[50%_40%] opacity-0 transition-opacity duration-[450ms] ease-out motion-reduce:transition-none peer-hover:opacity-100 peer-focus-visible:opacity-100 peer-aria-pressed:opacity-100"
       />
     </div>
   );

@@ -180,3 +180,34 @@ test.describe('hero parallax', () => {
     for (const v of ['40', '20', '-20']) expect(await ty(page, v)).toBe(0);
   });
 });
+
+test.describe('hero text and photo swap', () => {
+  const pitchOf = (page: Page) => page.locator('#home p').nth(1); // eyebrow is nth(0)
+
+  test('name and pitch fade up on load in CSS: 0.5s, pitch 80ms later', async ({ page }) => {
+    await page.goto('/');
+    const name = page.locator('#hero-name');
+    await expect(name).toHaveCSS('animation-name', 'hero-rise');
+    await expect(name).toHaveCSS('animation-duration', '0.5s');
+    await expect(pitchOf(page)).toHaveCSS('animation-name', 'hero-rise');
+    await expect(pitchOf(page)).toHaveCSS('animation-delay', '0.08s');
+    await expect(name).toHaveCSS('opacity', '1'); // ends visible
+  });
+
+  test('reduced motion: no hero text animation and an instant photo swap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('#hero-name')).toHaveCSS('animation-name', 'none');
+    await expect(pitchOf(page)).toHaveCSS('animation-name', 'none');
+    // motion-reduce:transition-none, as the stack tiles use: no property transitions.
+    await expect(page.locator('#about img').nth(1)).toHaveCSS('transition-property', 'none');
+  });
+
+  test('photo crossfade: 450ms ease-out', async ({ page }) => {
+    await page.goto('/');
+    const second = page.locator('#about img').nth(1);
+    await expect(second).toHaveCSS('transition-duration', '0.45s');
+    // Tailwind's ease-out token
+    await expect(second).toHaveCSS('transition-timing-function', 'cubic-bezier(0, 0, 0.2, 1)');
+  });
+});
