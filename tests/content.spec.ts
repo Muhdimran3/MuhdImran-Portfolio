@@ -8,6 +8,7 @@ import { projects } from '../content/projects';
 import { achievements } from '../content/achievements';
 import { site } from '../content/site';
 import { formatMonth, formatRange, formatDay } from '../src/lib/format';
+import { getProject, projectNeighbours, projectMetadata } from '../src/lib/projects';
 
 const inPublic = (p: string) => existsSync(path.join(process.cwd(), 'public', p));
 
@@ -50,5 +51,37 @@ test.describe('content', () => {
     expect(() => formatMonth('March 2026')).toThrow();
     expect(() => formatMonth('2026-13')).toThrow();
     expect(() => formatDay('2026-12')).toThrow();
+  });
+});
+
+test.describe('project pages content', () => {
+  test('project helpers: lookup, neighbours in order without wrap-around, metadata from the first screenshot', () => {
+    expect(getProject('apac-claims')?.name).toBe('APAC Claims Platform');
+    expect(getProject('nope')).toBeUndefined();
+    expect(projectNeighbours('exposure-radar')).toEqual({ previous: undefined, next: projects[1] });
+    expect(projectNeighbours('apac-claims')).toEqual({ previous: projects[0], next: projects[2] });
+    expect(projectNeighbours('pocket-doctor')).toEqual({ previous: projects[1], next: undefined });
+    for (const p of projects) {
+      const m = projectMetadata(p);
+      expect(m.title).toBe(`${p.name} — ${profile.fullName}`);
+      expect(m.description).toBe(p.summary);
+      expect(m.openGraph).toMatchObject({
+        type: 'article',
+        url: `/projects/${p.slug}`,
+        siteName: profile.fullName,
+        images: [{ url: p.images[0].src, width: p.images[0].width, height: p.images[0].height, alt: p.images[0].alt }],
+      });
+      expect(m.twitter).toMatchObject({ card: 'summary_large_image' });
+    }
+  });
+
+  test('project page copy and repo notes', () => {
+    expect(site.projectPage.back).toBe('Back to projects');
+    expect(projects.map((p) => p.repoNote)).toEqual([
+      'Team repository on GitHub, with setup steps in the README.',
+      undefined,
+      undefined,
+    ]);
+    expect(projects.find((p) => p.slug === 'pocket-doctor')!.links.repo).toBeUndefined();
   });
 });

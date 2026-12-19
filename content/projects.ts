@@ -47,6 +47,7 @@ export const projects: Project[] = [
     cardTeam: 'team of 4',
     highlight: '5,000 policies across 18 APAC cities, under 5 ms per scenario',
     links: { repo: 'https://github.com/Muizz67/exposure-radar' },
+    repoNote: 'Team repository on GitHub, with setup steps in the README.', // from the approved mockup
   },
   {
     slug: 'apac-claims',

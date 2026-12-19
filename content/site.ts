@@ -84,6 +84,17 @@ export const site: SiteCopy = {
       },
     },
   },
+  projectPage: {
+    back: 'Back to projects',
+    meta: { role: 'Role', team: 'Team', date: 'Date', stack: 'Stack' },
+    screenshots: 'Screenshots',
+    problem: 'The problem',
+    results: 'Results',
+    code: { heading: 'See the code', button: 'View on GitHub' },
+    more: 'More projects',
+    previous: 'Previous project',
+    next: 'Next project',
+  },
   // Static year: `new Date()` breaks prerendering under cacheComponents.
   footer: { copyright: `© 2026 ${profile.fullName}` },
 };
