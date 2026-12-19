@@ -171,3 +171,35 @@ test.describe('project page ending', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('APAC Claims Platform');
   });
 });
+
+test.describe('project page navigation', () => {
+  test('nav on a project page marks Projects and still reaches home sections', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/projects/apac-claims');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'true');
+    await expect(nav.getByRole('link', { name: 'Home', exact: true })).not.toHaveAttribute('aria-current', /.+/);
+    await nav.getByRole('link', { name: 'About', exact: true }).click();
+    await expect(page).toHaveURL(/\/#about$/);
+    await expect(page.locator('#about')).toBeInViewport();
+  });
+
+  test('every home "Case study" button opens its project page', async ({ page }) => {
+    for (const p of projects) {
+      await page.goto('/');
+      await page
+        .locator('#projects')
+        .getByRole('link', { name: 'Case study' })
+        .and(page.locator(`[href="/projects/${p.slug}"]`))
+        .click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.name);
+    }
+  });
+
+  test('"Back to projects" returns to the home projects section', async ({ page }) => {
+    await page.goto('/projects/pocket-doctor');
+    await page.getByRole('link', { name: 'Back to projects' }).click();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page.locator('#projects')).toBeInViewport();
+  });
+});
