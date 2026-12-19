@@ -75,22 +75,59 @@ test.describe('project screenshots', () => {
     }
   });
 
-  test('Pocket Doctor: every phone screen in a gallery, loaded at phone proportions', async ({ page }) => {
+  test('Pocket Doctor: the five framed phone screens, in order, with their alt text; login and sign-up gone', async () => {
+    const p = projects.find((x) => x.slug === 'pocket-doctor')!;
+    expect(p.images.map(({ src, alt, kind }) => [src, alt, kind])).toEqual([
+      ['/projects/pocket-doctor/home.webp', "Pocket Doctor home screen with Check symptoms and today's reminder", 'phone'],
+      ['/projects/pocket-doctor/chat.webp', 'Pocket Doctor AI symptom-checker chat with a diagnosis summary', 'phone'],
+      ['/projects/pocket-doctor/medicine-timer.webp', 'Pocket Doctor form for adding a medicine timer', 'phone'],
+      ['/projects/pocket-doctor/timer-list.webp', 'Pocket Doctor medicine timer list with overdue, today and taken reminders', 'phone'],
+      ['/projects/pocket-doctor/notification.webp', 'Pocket Doctor medicine reminder notification on an Android lock screen', 'phone'],
+    ]);
+    for (const img of p.images) expect(img.width).toBe(560);
+    for (const gone of ['login', 'sign-up']) {
+      expect(fs.existsSync(`public/projects/pocket-doctor/${gone}.webp`)).toBe(false);
+    }
+  });
+
+  test('Pocket Doctor gallery on desktop: 280px phones, lazy, no extra frame or background box', async ({ page }) => {
     const p = projects.find((x) => x.slug === 'pocket-doctor')!;
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/projects/pocket-doctor');
-    const items = page.getByRole('region', { name: 'Screenshots' }).getByRole('listitem');
+    const list = page.getByRole('region', { name: 'Screenshots' }).getByRole('list');
+    const items = list.getByRole('listitem');
     await expect(items).toHaveCount(p.images.length);
+    await expect(list).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     for (const [i, img] of p.images.entries()) {
       const el = items.nth(i).getByRole('img', { name: img.alt });
+      await expect(el).toHaveAttribute('loading', 'lazy');
+      await expect(el).toHaveCSS('border-top-width', '0px');
+      await expect(el).toHaveCSS('border-top-left-radius', '0px');
+      await expect(items.nth(i)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await el.scrollIntoViewIfNeeded();
       await expect.poll(() => el.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
       const b = (await el.boundingBox())!;
-      expect(b.height / b.width).toBeCloseTo(img.height / img.width, 1);
+      expect(Math.round(b.width)).toBe(280);
+      expect(b.height / b.width).toBeCloseTo(img.height / img.width, 2);
     }
-    const first = (await items.nth(0).boundingBox())!;
-    const last = (await items.nth(4).boundingBox())!;
-    expect(Math.abs(first.y - last.y)).toBeLessThan(2); // one row of 5 on desktop
+    // Wraps rather than scrolls on desktop.
+    expect(await list.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  });
+
+  test('Pocket Doctor gallery on phones: one horizontal scroll-snap row, reachable by keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/projects/pocket-doctor');
+    const list = page.getByRole('region', { name: 'Screenshots' }).getByRole('list');
+    const items = list.getByRole('listitem');
+    await expect(list).toHaveCSS('scroll-snap-type', 'x mandatory');
+    await expect(list).toHaveCSS('overflow-x', 'auto');
+    await expect(items.first()).toHaveCSS('scroll-snap-align', 'start');
+    const ys = await items.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(ys).size).toBe(1);
+    expect(await list.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+    await expect(list).toHaveAttribute('tabindex', '0');
+    // The row scrolls inside itself; the page never scrolls sideways.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 });
 

@@ -4,24 +4,30 @@ import type { Project } from '@content/types';
 type Props = { project: Project; label: string };
 
 // Main screenshot with its caption (design.md), or, for phone apps such as Pocket Doctor,
-// every phone screen as a gallery on a surface-2 panel.
+// every phone screen as a gallery. The phone images carry their own frames and transparent
+// backgrounds, so the gallery adds no frame or panel: a scroll-snap row on phones, wrapped
+// rows of 280px phones from 640px up.
 export function ProjectMedia({ project, label }: Props) {
   const [first] = project.images;
   return (
     <section aria-label={label} className="px-[var(--section-px)]">
       <div className="mx-auto max-w-content">
         {first.kind === 'phone' ? (
-          <ul className="grid grid-cols-2 gap-4 rounded-[20px] bg-surface-2 p-[clamp(16px,3vw,32px)] sm:grid-cols-3 lg:grid-cols-5">
-            {project.images.map((img, i) => (
-              <li key={img.src}>
+          // tabIndex: on phones the row scrolls sideways, so keyboard users must be able to reach it.
+          <ul
+            tabIndex={0}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center sm:gap-6 sm:overflow-visible sm:pb-0 lg:gap-8"
+          >
+            {project.images.map((img) => (
+              <li key={img.src} className="w-[min(64vw,240px)] shrink-0 snap-start sm:w-[220px] lg:w-[280px]">
                 <Image
                   src={img.src}
                   alt={img.alt}
                   width={img.width}
                   height={img.height}
-                  preload={i === 0}
-                  sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw"
-                  className="h-auto w-full rounded-2xl"
+                  loading="lazy"
+                  sizes="(min-width: 1024px) 280px, (min-width: 640px) 220px, 64vw"
+                  className="block h-auto w-full"
                 />
               </li>
             ))}
