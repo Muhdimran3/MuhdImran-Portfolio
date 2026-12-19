@@ -125,3 +125,49 @@ test.describe('project sections', () => {
     expect((await region.locator('p').first().boundingBox())!.y).toBeGreaterThan(h2.y + h2.height - 1);
   });
 });
+
+test.describe('project page ending', () => {
+  test('code panel: repo projects open GitHub in a new tab; Pocket Doctor has no panel and no GitHub link', async ({ page }) => {
+    for (const p of projects) {
+      await page.goto(`/projects/${p.slug}`);
+      const panel = page.getByRole('region', { name: 'See the code' });
+      if (p.links.repo) {
+        const a = panel.getByRole('link', { name: 'View on GitHub' });
+        await expect(a).toHaveAttribute('href', p.links.repo);
+        await expect(a).toHaveAttribute('target', '_blank');
+        await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+        if (p.repoNote) await expect(panel).toContainText(p.repoNote);
+      } else {
+        await expect(panel).toHaveCount(0);
+        await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
+      }
+    }
+  });
+
+  test('previous and next follow content order, without wrap-around or self-links', async ({ page }) => {
+    const expected: Record<string, [string | null, string | null]> = {
+      'exposure-radar': [null, 'apac-claims'],
+      'apac-claims': ['exposure-radar', 'pocket-doctor'],
+      'pocket-doctor': ['apac-claims', null],
+    };
+    const name = (s: string) => projects.find((p) => p.slug === s)!.name;
+    for (const [slug, [prev, next]] of Object.entries(expected)) {
+      await page.goto(`/projects/${slug}`);
+      const nav = page.getByRole('navigation', { name: 'More projects' });
+      const prevLink = nav.getByRole('link', { name: /Previous project/ });
+      const nextLink = nav.getByRole('link', { name: /Next project/ });
+      if (prev) {
+        await expect(prevLink).toHaveAttribute('href', `/projects/${prev}`);
+        await expect(prevLink).toContainText(name(prev));
+      } else await expect(prevLink).toHaveCount(0);
+      if (next) {
+        await expect(nextLink).toHaveAttribute('href', `/projects/${next}`);
+        await expect(nextLink).toContainText(name(next));
+      } else await expect(nextLink).toHaveCount(0);
+      await expect(nav.locator(`a[href="/projects/${slug}"]`)).toHaveCount(0);
+    }
+    await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Previous project/ }).click();
+    await expect(page).toHaveURL(/\/projects\/apac-claims$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('APAC Claims Platform');
+  });
+});
