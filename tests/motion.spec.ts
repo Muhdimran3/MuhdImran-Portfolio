@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { profile } from '../content/profile';
+import { site } from '../content/site';
 import { motionOn, settle } from './helpers';
 
 // Phase 4: Framer Motion loads on the first scroll and never under reduced motion.
@@ -209,5 +210,52 @@ test.describe('hero text and photo swap', () => {
     await expect(second).toHaveCSS('transition-duration', '0.45s');
     // Tailwind's ease-out token
     await expect(second).toHaveCSS('transition-timing-function', 'cubic-bezier(0, 0, 0.2, 1)');
+  });
+});
+
+test.describe('motion budgets', () => {
+  test('layout shift stays under 0.1 while scrolling through with motion', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!e.hadRecentInput) w.__cls += e.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await settle(page);
+    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    expect(cls).toBeLessThan(0.1);
+  });
+
+  test('clicks respond under 200ms during reveals with the CPU slowed 4×', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __inp: number[] };
+      w.__inp = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { interactionId?: number })[]) {
+          if (e.interactionId) w.__inp.push(e.duration);
+        }
+      }).observe({ type: 'event', durationThreshold: 16, buffered: true } as PerformanceObserverInit);
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.mouse.wheel(0, 200);
+    await motionOn(page);
+    // While About's reveals run: photo swap, a stack tile, the background (ripple), a form field.
+    await page.locator('#about').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: site.about.swapLabel }).click();
+    await page.locator('#about ul[data-reveal] li').first().click();
+    await page.mouse.click(30, 450);
+    await page.getByLabel(site.contact.form.nameLabel).click();
+    await page.waitForTimeout(500);
+    const durations = await page.evaluate(() => (window as unknown as { __inp: number[] }).__inp);
+    expect(durations.length).toBeGreaterThan(0);
+    expect(Math.max(...durations)).toBeLessThan(200);
   });
 });

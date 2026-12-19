@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { profile } from '../content/profile';
 import { projects } from '../content/projects';
+import { settle } from './helpers';
 
 // Spec widths, the 320 and 2560 ends, and both sides of the 640 and 1024 breakpoints
 const WIDTHS = [320, 360, 390, 639, 640, 700, 768, 1023, 1024, 1440, 1920, 2560];
@@ -171,6 +172,30 @@ test.describe('project pages', () => {
       for (const el of await page.locator('main a, main button').all()) {
         expect((await el.boundingBox())!.height, await el.innerText()).toBeGreaterThanOrEqual(44);
       }
+    });
+  }
+});
+
+// Phase 4: the home page with motion on, after every reveal has run.
+test.describe('home page with motion', () => {
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+    test(`after scrolling through at ${width}px: everything revealed, no horizontal scroll`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await settle(page);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0);
+      for (const el of await page.locator('[data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+    });
+  }
+  for (const width of [390, 1440]) {
+    test(`no serious or critical accessibility violations after reveals at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await settle(page);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
     });
   }
 });
