@@ -47,6 +47,7 @@ export const projects: Project[] = [
     cardTeam: 'team of 4',
     highlight: '5,000 policies across 18 APAC cities, under 5 ms per scenario',
     links: { repo: 'https://github.com/Muizz67/exposure-radar' },
+    repoNote: 'Team repository on GitHub, with setup steps in the README.', // from the approved mockup
   },
   {
     slug: 'apac-claims',
@@ -104,11 +105,12 @@ export const projects: Project[] = [
       { value: '2', label: 'platforms from one Flutter codebase' },
     ],
     images: [
-      { src: '/projects/pocket-doctor/home.webp', alt: 'Pocket Doctor home screen', kind: 'phone', width: 432, height: 841 },
-      { src: '/projects/pocket-doctor/chat.webp', alt: 'Pocket Doctor symptom-checker chat', kind: 'phone', width: 432, height: 841 },
-      { src: '/projects/pocket-doctor/medicine-timer.webp', alt: 'Pocket Doctor medicine timer form', kind: 'phone', width: 440, height: 844 },
-      { src: '/projects/pocket-doctor/login.webp', alt: 'Pocket Doctor login screen', kind: 'phone', width: 434, height: 845 },
-      { src: '/projects/pocket-doctor/sign-up.webp', alt: 'Pocket Doctor sign-up screen', kind: 'phone', width: 430, height: 837 },
+      // Phones already in their frames, on transparent backgrounds.
+      { src: '/projects/pocket-doctor/home.webp', alt: "Pocket Doctor home screen with Check symptoms and today's reminder", kind: 'phone', width: 560, height: 1104 },
+      { src: '/projects/pocket-doctor/chat.webp', alt: 'Pocket Doctor AI symptom-checker chat with a diagnosis summary', kind: 'phone', width: 560, height: 1104 },
+      { src: '/projects/pocket-doctor/medicine-timer.webp', alt: 'Pocket Doctor form for adding a medicine timer', kind: 'phone', width: 560, height: 1104 },
+      { src: '/projects/pocket-doctor/timer-list.webp', alt: 'Pocket Doctor medicine timer list with overdue, today and taken reminders', kind: 'phone', width: 560, height: 1106 },
+      { src: '/projects/pocket-doctor/notification.webp', alt: 'Pocket Doctor medicine reminder notification on an Android lock screen', kind: 'phone', width: 560, height: 1104 },
     ],
     links: {}, // repo is private until after launch; no link
   },

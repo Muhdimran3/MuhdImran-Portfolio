@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { drawContours, type DrawState } from './topo/contours';
+import { drawContours, RIPPLE_PEAK, type DrawState, type Ripple } from './topo/contours';
 import type { TopoMessage } from './topo/topo.worker';
 
 // Live topographic contour map behind the sections between the hero and the footer.
@@ -15,6 +15,8 @@ const MAX_DPR = 2;
 const MAX_PIXELS = 24e6; // above this (or 16,000px tall) the canvas drops to 1x
 const MAX_DRAW_H = 1400; // tallest band redrawn per frame
 const STILL_BAND = 400; // static mode draws the map in bands as they scroll into view
+const MAX_RIPPLES = 4;
+const RIPPLE_LIFE = 2.6; // seconds
 const EDGE_MASK = 'linear-gradient(180deg,transparent 0,#000 280px,#000 calc(100% - 140px),transparent 100%)';
 
 type Renderer = {
@@ -80,15 +82,17 @@ export function TopoBackground() {
     const renderer = worker ?? mainThreadRenderer(cv);
     if (!renderer) return () => cv.remove();
 
-    // Reduced motion, touch, or no worker drawing: one static frame, no loop, no pointer reaction.
+    // Reduced motion, touch, or no worker drawing: one static frame, no loop, no pointer or click reaction.
     const still =
       !worker ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       matchMedia('(hover: none)').matches;
 
     const t: DrawState & { tx: number; ty: number; tamp: number } = {
-      W: 0, H: 0, dpr: 1, bx: -9999, by: -9999, tx: -9999, ty: -9999, amp: 0, tamp: 0, tm: 0,
+      W: 0, H: 0, dpr: 1, bx: -9999, by: -9999, tx: -9999, ty: -9999, amp: 0, tamp: 0, tm: 0, ripples: [],
     };
+    // Click ripples with their start time (seconds, performance.now clock).
+    let drops: (Ripple & { t0: number })[] = [];
 
     // Page zoom aware: CSS px of the wrapper per layout px.
     const scale = () => wrap.getBoundingClientRect().width / wrap.offsetWidth || 1;
@@ -98,7 +102,10 @@ export function TopoBackground() {
       const k = scale();
       return [Math.max(0, -rc.top / k), Math.min(t.H, (window.innerHeight - rc.top) / k)];
     };
-    const snapshot = (): DrawState => ({ W: t.W, H: t.H, dpr: t.dpr, bx: t.bx, by: t.by, amp: t.amp, tm: t.tm });
+    const snapshot = (): DrawState => ({
+      W: t.W, H: t.H, dpr: t.dpr, bx: t.bx, by: t.by, amp: t.amp, tm: t.tm,
+      ripples: drops.map(({ x, y, front, a }) => ({ x, y, front, a })),
+    });
 
     // Static mode: draw each band once, when it first scrolls into view. Nothing is drawn
     // up front, so the (off-screen) map costs nothing at page load.
@@ -142,10 +149,19 @@ export function TopoBackground() {
       t.by += (t.ty - t.by) * 0.2;
       t.amp += (t.tamp - t.amp) * 0.1;
       if (t.tamp === 0 && t.amp < 0.003) t.amp = 0;
+      if (drops.length) {
+        const now = ts / 1000;
+        drops = drops.filter((R) => now - R.t0 < RIPPLE_LIFE);
+        for (const R of drops) {
+          const age = Math.max(0, now - R.t0);
+          R.front = 40 + age * 380;
+          R.a = RIPPLE_PEAK * Math.exp(-age * 1.5) * Math.min(1, age * 8);
+        }
+      }
       let [top, bottom] = visibleRows();
       if (bottom <= top) return;
       if (bottom - top > MAX_DRAW_H) {
-        const c = t.amp > 0 ? t.by : top + MAX_DRAW_H / 2;
+        const c = t.amp > 0 ? t.by : drops.length ? drops[drops.length - 1].y : top + MAX_DRAW_H / 2;
         top = Math.max(top, c - MAX_DRAW_H / 2);
         bottom = Math.min(bottom, top + MAX_DRAW_H);
       }
@@ -203,6 +219,14 @@ export function TopoBackground() {
       t.ty = y;
       t.tamp = 1;
     };
+    // A click or tap drops a ripple where it lands. Passive listener that never prevents the
+    // default, and the canvas has pointer-events: none, so links, buttons and fields still work.
+    const onDown = (e: PointerEvent) => {
+      const rc = wrap.getBoundingClientRect();
+      const k = scale();
+      const R = { x: (e.clientX - rc.left) / k, y: (e.clientY - rc.top) / k, front: 40, a: 0, t0: performance.now() / 1000 };
+      drops = [...drops, R].slice(-MAX_RIPPLES);
+    };
     const onLeave = () => {
       delete wrap.dataset.live;
       t.tamp = 0;
@@ -210,6 +234,7 @@ export function TopoBackground() {
     if (!still) {
       wrap.addEventListener('pointermove', onMove);
       wrap.addEventListener('pointerleave', onLeave);
+      wrap.addEventListener('pointerdown', onDown, { passive: true });
     }
 
     return () => {
@@ -220,6 +245,7 @@ export function TopoBackground() {
       window.removeEventListener('scroll', onScroll);
       wrap.removeEventListener('pointermove', onMove);
       wrap.removeEventListener('pointerleave', onLeave);
+      wrap.removeEventListener('pointerdown', onDown);
       renderer.dispose();
       cv.remove();
     };

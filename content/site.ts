@@ -4,7 +4,7 @@ import { profile } from './profile';
 // UI copy for the home page, taken from the approved mockup
 // (docs/design-reference/home-page.mockup.html). Components never hard-code text.
 export const site: SiteCopy = {
-  logo: { text: 'MI', homeLabel: 'Back to top' },
+  logo: { text: 'MI', homeLabel: 'Home page' },
   nav: [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
@@ -83,6 +83,17 @@ export const site: SiteCopy = {
         height: 900,
       },
     },
+  },
+  projectPage: {
+    back: 'Back to projects',
+    meta: { role: 'Role', team: 'Team', date: 'Date', stack: 'Stack' },
+    screenshots: 'Screenshots',
+    problem: 'The problem',
+    results: 'Results',
+    code: { heading: 'See the code', button: 'View on GitHub' },
+    more: 'More projects',
+    previous: 'Previous project',
+    next: 'Next project',
   },
   // Static year: `new Date()` breaks prerendering under cacheComponents.
   footer: { copyright: `© 2026 ${profile.fullName}` },

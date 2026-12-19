@@ -6,6 +6,13 @@ const GRID = 8; // marching-squares cell, px
 const LEVEL_STEP = 0.075; // height between contour lines
 const SIGMA2 = 2 * 120 * 120; // pointer peak: Gaussian, sigma 120px
 const LINE = 'rgba(138,147,171,0.2)';
+// Click ripple (water drop): a travelling wave added to the height field, plus 3 thin rings.
+const RIPPLE_REACH = 260; // only within ±260px of the wave front
+const RIPPLE_WIDTH = 14000; // Gaussian envelope across the front, exp(-d²/14000)
+const RIPPLE_WAVE = 0.055; // sin(0.055 d)
+export const RIPPLE_PEAK = 0.32; // starting amplitude, before the ramp-in
+const RING_GAP = 34;
+const RING_WIDTHS = [1.3, 1.0, 0.7];
 
 function hash(i: number, j: number) {
   let n = Math.imul(i, 374761393) + Math.imul(j, 668265263);
@@ -39,7 +46,10 @@ function field(x: number, y: number, tm: number) {
   return (r / 1.34 - 0.12) / 0.76;
 }
 
-/** What one frame needs: canvas size, pointer peak and noise time. */
+/** One live click ripple: centre, wave-front radius and current amplitude. */
+export type Ripple = { x: number; y: number; front: number; a: number };
+
+/** What one frame needs: canvas size, pointer peak, click ripples and noise time. */
 export type DrawState = {
   W: number;
   H: number;
@@ -48,6 +58,7 @@ export type DrawState = {
   by: number;
   amp: number; // peak strength, 0–1
   tm: number; // noise time
+  ripples: Ripple[];
 };
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -66,11 +77,19 @@ export function drawContours(ctx: Ctx2D, t: DrawState, x0: number, y0: number, x
   const h = new Float32Array(w * (j1 - j0 + 1));
   const peak = t.amp > 0.001;
   const centre = peak ? field(t.bx, t.by, t.tm) : 0;
+  const rp = t.ripples;
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
       const x = i * GRID;
       const y = j * GRID;
       let v = field(x, y, t.tm);
+      for (let q = 0; q < rp.length; q++) {
+        const R = rp[q];
+        const dx = x - R.x;
+        const dy = y - R.y;
+        const d = Math.sqrt(dx * dx + dy * dy) - R.front; // distance from the wave front
+        if (d > -RIPPLE_REACH && d < RIPPLE_REACH) v += R.a * Math.exp(-(d * d) / RIPPLE_WIDTH) * Math.sin(d * RIPPLE_WAVE);
+      }
       if (peak) {
         const dx = x - t.bx;
         const dy = y - t.by;
@@ -132,5 +151,18 @@ export function drawContours(ctx: Ctx2D, t: DrawState, x0: number, y0: number, x
     }
   }
   ctx.stroke();
+  // Rings at the front, front − 34 and front − 68, fading with the wave.
+  for (const R of rp) {
+    const fade = Math.max(0, R.a / RIPPLE_PEAK);
+    for (let n = 0; n < RING_WIDTHS.length; n++) {
+      const r = R.front - n * RING_GAP;
+      if (r <= 4) continue;
+      ctx.beginPath();
+      ctx.arc(R.x, R.y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(214,222,238,${0.34 * fade * (1 - n * 0.3)})`;
+      ctx.lineWidth = RING_WIDTHS[n];
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }

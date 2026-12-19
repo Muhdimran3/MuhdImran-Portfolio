@@ -15,13 +15,13 @@ test.describe('whole page', () => {
     }
   });
 
-  test('every same-site link resolves (case studies excepted until Phase 3)', async ({ page, request }) => {
+  test('every same-site link resolves', async ({ page, request }) => {
     await page.goto('/');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
     for (const href of new Set(hrefs)) {
       const [path, hash] = href.split('#');
       if (hash) await expect(page.locator(`#${hash}`), href).toHaveCount(1);
-      if (path && path !== '/' && !path.startsWith('/projects/')) {
+      if (path && path !== '/') {
         expect((await request.get(path)).status(), href).toBe(200);
       }
     }

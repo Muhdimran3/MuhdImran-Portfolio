@@ -7,6 +7,8 @@ type Props = {
   children: ReactNode;
   download?: boolean;
   icon?: 'arrow';
+  /** Opens in a new tab with rel="noopener noreferrer". */
+  external?: boolean;
 };
 
 const base =
@@ -26,7 +28,7 @@ function Arrow() {
 }
 
 // Route links use next/link; hash links, files and external URLs use a plain <a>.
-export function ButtonLink({ href, variant, children, download, icon }: Props) {
+export function ButtonLink({ href, variant, children, download, icon, external }: Props) {
   const className = `${base} ${variants[variant]}`;
   const content = (
     <>
@@ -34,6 +36,13 @@ export function ButtonLink({ href, variant, children, download, icon }: Props) {
       {icon === 'arrow' && <Arrow />}
     </>
   );
+  if (external) {
+    return (
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+        {content}
+      </a>
+    );
+  }
   const isRoute = href.startsWith('/') && !href.includes('#') && !download && !/\.\w+$/.test(href);
   if (isRoute) {
     return (

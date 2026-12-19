@@ -65,6 +65,7 @@ export type Project = {
   cardTeam?: string;       // short team note on the featured card, e.g. "team of 4"
   highlight?: string;      // second meta line on the featured card
   links: { repo?: string; demo?: string; video?: string };
+  repoNote?: string;       // line under "See the code" on the project page
 };
 
 export type Achievement = {
@@ -127,6 +128,17 @@ export type SiteCopy = {
       notReady: string;
     };
     findMe: { heading: string; photo: Img };
+  };
+  projectPage: {
+    back: string;
+    meta: { role: string; team: string; date: string; stack: string };
+    screenshots: string;
+    problem: string;
+    results: string;
+    code: { heading: string; button: string };
+    more: string;
+    previous: string;
+    next: string;
   };
   footer: { copyright: string };
 };
