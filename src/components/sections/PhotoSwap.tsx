@@ -14,7 +14,7 @@ const sizes = '(min-width: 1024px) 460px, 100vw';
 export function PhotoSwap({ photo, swapPhoto, label }: Props) {
   const [pressed, setPressed] = useState(false);
   return (
-    <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] border border-border bg-surface">
+    <div data-reveal className="relative aspect-[4/5] overflow-hidden rounded-[20px] border border-border bg-surface">
       <button
         type="button"
         aria-label={label}

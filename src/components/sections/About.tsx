@@ -21,7 +21,7 @@ export function About({ profile, stack, copy }: Props) {
           ))}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {profile.highlights.map((h) => (
-              <div key={h.title} className="rounded-2xl border border-border bg-surface p-5">
+              <div key={h.title} data-reveal className="rounded-2xl border border-border bg-surface p-5">
                 <div className={`text-[22px] font-extrabold tracking-[-0.02em] ${h.accent ? 'text-accent' : ''}`}>
                   {h.title}
                 </div>
@@ -31,7 +31,7 @@ export function About({ profile, stack, copy }: Props) {
           </div>
           <div className="flex flex-col gap-3.5">
             <p className="text-[13px] font-semibold text-text-muted">{copy.stackLabel}</p>
-            <ul aria-label={copy.stackLabel} className="grid grid-cols-3 gap-[10px] sm:grid-cols-6 lg:grid-cols-7">
+            <ul data-reveal aria-label={copy.stackLabel} className="grid grid-cols-3 gap-[10px] sm:grid-cols-6 lg:grid-cols-7">
               {stack.map((item) => (
                 <li
                   key={item.name}

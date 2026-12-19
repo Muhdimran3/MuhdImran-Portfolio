@@ -208,8 +208,8 @@ test.describe('timeline', () => {
   test('dates sit in a 200px column on desktop and above the card on phones', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const date = page.locator('#experience ol > li > :first-child').first();
-    const card = page.locator('#experience ol > li > article').first();
+    const date = page.locator('#experience ol > li > [data-reveal] > :first-child').first();
+    const card = page.locator('#experience ol > li > [data-reveal] > article').first();
     expect((await card.boundingBox())!.x - (await date.boundingBox())!.x).toBeGreaterThanOrEqual(240);
     await page.setViewportSize({ width: 390, height: 844 });
     const d = (await date.boundingBox())!;
@@ -417,8 +417,8 @@ test.describe('architecture breakpoints', () => {
     expect(shot.y + shot.height).toBeLessThanOrEqual((await featured.getByRole('heading').boundingBox())!.y);
     const form = await box(page, '#contact form');
     expect((await box(page, '#contact ul')).y).toBeGreaterThanOrEqual(form.y + form.height);
-    const date = await box(page, '#experience ol > li > :first-child');
-    const card = await box(page, '#experience ol > li > article');
+    const date = await box(page, '#experience ol > li > [data-reveal] > :first-child');
+    const card = await box(page, '#experience ol > li > [data-reveal] > article');
     expect(card.x - date.x).toBeGreaterThanOrEqual(160);
   });
 

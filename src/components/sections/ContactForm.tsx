@@ -27,6 +27,7 @@ export function ContactForm({ email, copy }: Props) {
 
   return (
     <form
+      data-reveal
       method="post"
       onSubmit={handleSubmit}
       className="flex flex-col gap-[18px] rounded-[20px] border border-border bg-surface p-[clamp(20px,2.4vw,32px)]"

@@ -10,7 +10,7 @@ type Props = { achievements: Achievement[]; copy: SiteCopy['achievements'] };
 
 function AwardCard({ a, copy }: { a: Achievement; copy: Props['copy'] }) {
   return (
-    <article className="grid gap-7 rounded-[20px] border border-[rgba(242,164,92,0.35)] bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[6fr_5fr] lg:gap-10">
+    <article data-reveal className="grid gap-7 rounded-[20px] border border-[rgba(242,164,92,0.35)] bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[6fr_5fr] lg:gap-10">
       {a.image && (
         <div className="relative aspect-[4/3] overflow-hidden rounded-image">
           <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
@@ -40,7 +40,7 @@ function CertificateCard({ a, copy }: { a: Achievement; copy: Props['copy'] }) {
   const portrait = a.preview.height > a.preview.width;
   const subtitle = a.kind === 'award' ? `${a.title} · ${a.event}` : a.event;
   return (
-    <li>
+    <li data-reveal>
       <a href={a.file} className="flex h-full items-center gap-4 rounded-[20px] border border-border bg-surface p-4">
         <Image
           src={a.preview.src}

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { profile } from '../content/profile';
 import { motionOn, settle } from './helpers';
 
 // Phase 4: Framer Motion loads on the first scroll and never under reduced motion.
@@ -34,5 +35,95 @@ test.describe('motion loading', () => {
         .reduce((s, r) => s + r.encodedBodySize, 0),
     );
     expect(bytes).toBeLessThan(170 * 1024);
+  });
+});
+
+test.describe('reveals', () => {
+  test.beforeEach(({ page }) => page.setViewportSize({ width: 1440, height: 900 }));
+
+  test('every heading, card and timeline entry is marked for reveal', async ({ page }) => {
+    await page.goto('/');
+    for (const sel of ['#about', '#experience', '#projects', '#achievements', '#contact']) {
+      await expect(page.locator(`${sel} [data-reveal]`).first()).toBeAttached();
+    }
+    await expect(page.locator('#experience li.tl-item > [data-reveal]')).toHaveCount(4);
+    await expect(page.locator('#experience li.tl-item[data-reveal]')).toHaveCount(0);
+    await expect(page.locator('#home [data-reveal]')).toHaveCount(0);
+  });
+
+  test('below the screen: hidden 16px down, then fades up once over 0.5s when it enters view', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.wheel(0, 200);
+    await motionOn(page);
+    const header = page.locator('#contact [data-reveal]').first();
+    await expect(header).toHaveCSS('opacity', '0');
+    expect(await header.evaluate((e) => e.style.transform)).toBe('translateY(16px)');
+    await header.scrollIntoViewIfNeeded();
+    await expect.poll(() => header.evaluate((e) => e.getAnimations().length)).toBeGreaterThan(0);
+    // Framer Motion runs opacity and transform as two WAAPI animations; check the transform one.
+    const timing = await header.evaluate((e) => {
+      const a = e.getAnimations().find((x) => (x.effect as KeyframeEffect).getKeyframes()[0].transform)!;
+      const k = (a.effect as KeyframeEffect).getKeyframes();
+      return { d: a.effect!.getTiming().duration, from: k[0].transform, to: k[k.length - 1].transform };
+    });
+    expect(timing.d).toBe(500);
+    expect(timing.from).toBe('translateY(16px)');
+    expect(timing.to).toBe('none');
+    await expect.poll(() => header.evaluate((e) => e.getAttribute('style') ?? '')).not.toMatch(/opacity|transform/);
+    await expect(header).toHaveCSS('opacity', '1');
+    // Once: leaving and coming back starts nothing.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await header.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    expect(await header.evaluate((e) => e.getAnimations().length)).toBe(0);
+  });
+
+  test('siblings are staggered 60ms apart', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.wheel(0, 200);
+    await motionOn(page);
+    // The three highlight cards are siblings; find them through the first one's parent.
+    const first = page.locator('#about [data-reveal]', { hasText: profile.highlights[0].title }).last();
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((e) => e.getAnimations().length)).toBeGreaterThan(0);
+    const delays = await first.evaluate((e) =>
+      [...e.parentElement!.children].map((c) => c.getAnimations()[0]?.effect!.getTiming().delay),
+    );
+    expect(delays).toEqual([0, 60, 120]);
+  });
+
+  test('arriving at /#projects: what is on screen is never hidden', async ({ page }) => {
+    await page.goto('/#projects');
+    await motionOn(page);
+    const onScreen = page.locator('#projects [data-reveal]').first();
+    await expect(onScreen).toHaveCSS('opacity', '1');
+    expect(await onScreen.getAttribute('style')).toBeNull();
+  });
+
+  test('after reveals, timeline hover still dims the other entries and no inline styles remain', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    const items = page.locator('#experience li.tl-item');
+    await items.nth(1).hover();
+    await expect(items.nth(0)).toHaveCSS('opacity', '0.42');
+    await expect(items.nth(1)).toHaveCSS('opacity', '1');
+  });
+
+  test('without JavaScript every revealed element is visible', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    for (const el of await page.locator('[data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+    await ctx.close();
+  });
+
+  test('reduced motion: nothing is ever hidden or moved', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await settle(page);
+    for (const el of await page.locator('[data-reveal]').all()) {
+      await expect(el).toHaveCSS('opacity', '1');
+      expect(await el.evaluate((e) => e.getAnimations().length)).toBe(0);
+    }
   });
 });

@@ -20,7 +20,7 @@ export function Contact({ pitch, email, links, copy }: Props) {
         </div>
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-8">
           <ContactForm email={email} copy={copy.form} />
-          <div className="flex flex-col gap-5 rounded-[20px] border border-border bg-surface p-[clamp(20px,2.4vw,28px)]">
+          <div data-reveal className="flex flex-col gap-5 rounded-[20px] border border-border bg-surface p-[clamp(20px,2.4vw,28px)]">
             <h3 className="text-[22px] font-extrabold tracking-[-0.02em]">{heading}</h3>
             <ul>
               {links.map((l) => (

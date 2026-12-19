@@ -23,7 +23,7 @@ function Featured({ project, copy }: { project: Project; copy: Props['copy'] }) 
   const shot = project.images[0];
   const meta = [project.role, project.cardTeam, project.date].filter(Boolean).join(' · ');
   return (
-    <article className="grid gap-10 rounded-card border border-border bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-12">
+    <article data-reveal className="grid gap-10 rounded-card border border-border bg-surface p-[clamp(16px,2vw,28px)] lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-12">
       <div className="overflow-hidden rounded-image border border-border bg-bg">
         <Image
           src={shot.src}
@@ -100,7 +100,7 @@ function Media({ project }: { project: Project }) {
 
 function Card({ project, copy }: { project: Project; copy: Props['copy'] }) {
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-border bg-surface p-[clamp(16px,2vw,24px)]">
+    <article data-reveal className="flex flex-col gap-4 rounded-card border border-border bg-surface p-[clamp(16px,2vw,24px)]">
       <Media project={project} />
       <h3 className="text-[26px] font-extrabold tracking-[-0.02em]">{project.name}</h3>
       <p className="text-text-soft">{project.tagline}</p>
