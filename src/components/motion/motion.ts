@@ -25,26 +25,42 @@ function revealAll(): () => void {
     (el) => el.getBoundingClientRect().top >= innerHeight,
   );
   const stops: VoidFunction[] = [];
+  // Elements still waiting or fading in, with what finishes them at once.
+  const pending = new Map<Element, VoidFunction>();
   for (const el of els) {
     el.style.opacity = '0';
     el.style.transform = HIDDEN;
     const siblings = el.parentElement ? [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal')) : [el];
     const delay = Math.min(siblings.indexOf(el) * STAGGER_S, STAGGER_MAX_S);
+    let run: ReturnType<typeof animate> | undefined;
     const stopWatching = inView(
       el,
       () => {
         stopWatching(); // once
-        const run = animate(el, { opacity: [0, 1], transform: [HIDDEN, 'none'] }, { duration: REVEAL_S, ease: 'easeOut', delay });
-        stops.push(() => run.stop());
-        run.finished.then(() => clear(el), () => clear(el));
+        run = animate(el, { opacity: [0, 1], transform: [HIDDEN, 'none'] }, { duration: REVEAL_S, ease: 'easeOut', delay });
+        run.finished.then(() => finish(), () => finish());
       },
       { amount: 0.15 },
     );
-    stops.push(stopWatching);
+    const finish = () => {
+      stopWatching();
+      run?.stop(); // commits the current frame inline; clear() removes it
+      clear(el);
+      pending.delete(el);
+    };
+    pending.set(el, finish);
+    stops.push(finish);
   }
+  // Keyboard focus inside a card that is still hidden or fading shows it at once, so the
+  // focus ring is never on an invisible element.
+  const onFocus = (e: FocusEvent) => {
+    const el = (e.target as Element | null)?.closest('[data-reveal]');
+    if (el) pending.get(el)?.();
+  };
+  document.addEventListener('focusin', onFocus);
   return () => {
+    document.removeEventListener('focusin', onFocus);
     for (const stop of stops) stop();
-    els.forEach(clear);
   };
 }
 

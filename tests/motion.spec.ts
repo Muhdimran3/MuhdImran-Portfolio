@@ -259,3 +259,32 @@ test.describe('motion budgets', () => {
     expect(Math.max(...durations)).toBeLessThan(200);
   });
 });
+
+test.describe('review fixes', () => {
+  test('printing (or saving as PDF) shows every card, even ones not yet scrolled to', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.mouse.wheel(0, 200);
+    await motionOn(page);
+    const contact = page.locator('#contact [data-reveal]').first();
+    await expect(contact).toHaveCSS('opacity', '0'); // waiting below the screen
+    await page.emulateMedia({ media: 'print' });
+    for (const el of await page.locator('[data-reveal]').all()) {
+      await expect(el).toHaveCSS('opacity', '1');
+      await expect(el).toHaveCSS('transform', 'none');
+    }
+  });
+
+  test('keyboard focus inside a waiting card shows it at once', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.mouse.wheel(0, 200);
+    await motionOn(page);
+    const form = page.locator('#contact form');
+    await expect(form).toHaveCSS('opacity', '0');
+    await page.getByLabel(site.contact.form.nameLabel).focus();
+    // Immediately visible: no fade the focus ring has to wait for.
+    expect(await form.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(await form.evaluate((e) => e.getAttribute('style') ?? '')).not.toMatch(/opacity|transform/);
+  });
+});

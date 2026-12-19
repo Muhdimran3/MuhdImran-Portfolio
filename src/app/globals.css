@@ -149,3 +149,12 @@
     }
   }
 }
+
+/* Printing or saving as PDF shows every revealed card, even ones the motion code is still
+   holding back below the screen (beats both the inline style and the animation). */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
