@@ -246,6 +246,14 @@ const ink = async (page: Page, clip: Clip) => {
   for (let i = 0; i < data.length; i += info.channels) s += Math.max(0, data[i] + data[i + 1] + data[i + 2] - BG);
   return s;
 };
+// Pixels brighter than any calm contour line (which peak near RGB sum 121): only the
+// ripple's light rings (rgba(214,222,238,≤0.34)) or the hover peak reach this.
+const bright = async (page: Page, clip: Clip) => {
+  const { data, info } = await sharp(await shot(page, clip)).raw().toBuffer({ resolveWithObject: true });
+  let n = 0;
+  for (let i = 0; i < data.length; i += info.channels) if (data[i] + data[i + 1] + data[i + 2] > 150) n++;
+  return n;
+};
 const change = async (a: Buffer, b: Buffer) => {
   const [x, y] = await Promise.all([a, b].map((p) => sharp(p).raw().toBuffer()));
   let s = 0;
@@ -253,6 +261,13 @@ const change = async (a: Buffer, b: Buffer) => {
   return s;
 };
 const margin = (height: number, width = 80): Clip => ({ x: 0, y: (900 - height) / 2, width, height });
+// A pointerdown on the background wrapper at viewport point (x, y), without moving the pointer
+// first (so the hover peak stays out of the measurement).
+const drop = (page: Page, x: number, y: number) =>
+  page.evaluate(([cx, cy]) => {
+    const wrap = document.querySelector('[data-topo]')!;
+    wrap.dispatchEvent(new PointerEvent('pointerdown', { clientX: cx, clientY: cy, bubbles: true, pointerType: 'mouse' }));
+  }, [x, y]);
 const scrollToAbout = async (page: Page) => {
   await page.locator('#about').scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 300));
@@ -346,6 +361,42 @@ test.describe('topographic background', () => {
     await expect.poll(() => shade.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
   });
 
+  test('a click drops a water ripple: rings spread from the pointer, then fade out within 2.6 s', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await scrollToAbout(page);
+    await expect(canvas(page)).toHaveCount(1);
+    // Ring tops cross this strip above the click point as the front grows past 60-200px.
+    const above: Clip = { x: 0, y: 230, width: 80, height: 160 };
+    await expect.poll(() => ink(page, above)).toBeGreaterThan(0);
+    expect(await bright(page, above)).toBe(0);
+    await drop(page, 40, 450);
+    await expect.poll(() => bright(page, above), { timeout: 1500, intervals: [50] }).toBeGreaterThan(20);
+    // Gone after 2.6 s.
+    await page.waitForTimeout(3000);
+    expect(await bright(page, above)).toBe(0);
+  });
+
+  test('ripples never get in the way: links, buttons and form fields under the background still work', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await scrollToAbout(page);
+    await expect(canvas(page)).toHaveCount(1);
+    // Form field: a click focuses it and typing fills it.
+    const name = page.getByLabel(site.contact.form.nameLabel);
+    await name.click();
+    await expect(name).toBeFocused();
+    await page.keyboard.type('Ripple test');
+    await expect(name).toHaveValue('Ripple test');
+    // Button: the About photo swap still takes the click (and focus).
+    const swap = page.getByRole('button', { name: site.about.swapLabel });
+    await swap.click();
+    await expect(swap).toBeFocused();
+    // Link: a "Case study" button still navigates.
+    await page.locator('#projects').getByRole('link', { name: 'Case study' }).first().click();
+    await expect(page).toHaveURL(/\/projects\//);
+  });
+
   test('caps the canvas at 2× pixel density and re-measures on resize', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 3 });
     const page = await ctx.newPage();
@@ -362,7 +413,7 @@ test.describe('topographic background', () => {
     await ctx.close();
   });
 
-  test('reduced motion: one static frame, no loop, no pointer reaction', async ({ page }) => {
+  test('reduced motion: one static frame, no loop, no pointer or click reaction', async ({ page }) => {
     await page.addInitScript(countFrames);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -371,6 +422,7 @@ test.describe('topographic background', () => {
     await expect.poll(() => ink(page, margin(400))).toBeGreaterThan(0);
     const still = await shot(page, margin(400));
     await page.mouse.move(40, 450, { steps: 5 });
+    await drop(page, 40, 450);
     expect(await framesIn(page, 1000)).toBeLessThan(5);
     expect(await change(still, await shot(page, margin(400)))).toBe(0);
     await expect(page.locator('[data-topo] [data-shade]')).toBeHidden();

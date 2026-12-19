@@ -1,4 +1,4 @@
-// Reference only: the mockup logic for the live contour background. Port to a typed client component.
+// Reference only: mockup logic for the live contour background, including the click ripple. Port to typed code.
 class Component extends DCLogic {
   componentDidMount() {
     const mm = (q) => window.matchMedia && window.matchMedia(q).matches;
@@ -60,9 +60,14 @@ class Component extends DCLogic {
     const i0 = Math.floor(x0 / S) - 1, i1 = Math.ceil(x1 / S) + 1, j0 = Math.floor(y0 / S) - 1, j1 = Math.ceil(y1 / S) + 1;
     const w = i1 - i0 + 1, h = new Float32Array(w * (j1 - j0 + 1));
     const useB = t.amp > 0.001, gc = useB ? this.field(t.bx, t.by, tm) : 0;
+    const rp = t.ripples || [];
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const x = i * S, y = j * S;
       let v = this.field(x, y, tm);
+      for (let q = 0; q < rp.length; q++) {
+        const R = rp[q], dx = x - R.x, dy = y - R.y, d = Math.sqrt(dx * dx + dy * dy) - R.front;
+        if (d > -260 && d < 260) v += R.a * Math.exp(-(d * d) / 14000) * Math.sin(d * 0.055);
+      }
       if (useB) { const dx = x - t.bx, dy = y - t.by; const wt = t.amp * Math.exp(-(dx * dx + dy * dy) / SIG2); if (wt > 0.0005) v += wt * (0.85 + 0.85 * (gc - v)); }
       h[(j - j0) * w + (i - i0)] = v;
     }
@@ -101,6 +106,16 @@ class Component extends DCLogic {
       }
     }
     ctx.stroke();
+    for (let q = 0; q < rp.length; q++) {
+      const R = rp[q], fade = Math.max(0, R.a / 0.32);
+      for (let n = 0; n < 3; n++) {
+        const rr = R.front - n * 34;
+        if (rr <= 4) continue;
+        ctx.beginPath(); ctx.arc(R.x, R.y, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(214,222,238,' + (0.34 * fade * (1 - n * 0.3)) + ')';
+        ctx.lineWidth = 1.3 - n * 0.3; ctx.stroke();
+      }
+    }
     ctx.restore();
   }
   topoLoop(ts) {
@@ -113,6 +128,11 @@ class Component extends DCLogic {
     t.bx += (t.tx - t.bx) * 0.2; t.by += (t.ty - t.by) * 0.2;
     t.amp += (t.tamp - t.amp) * 0.1;
     if (t.tamp === 0 && t.amp < 0.003) t.amp = 0;
+    if (t.ripples && t.ripples.length) {
+      const now = ts / 1000;
+      t.ripples = t.ripples.filter((R) => now - R.t0 < 2.6);
+      t.ripples.forEach((R) => { const age = now - R.t0; R.front = 40 + age * 380; R.a = 0.32 * Math.exp(-age * 1.5) * Math.min(1, age * 8); });
+    }
     const rc = t.wrap.getBoundingClientRect();
     const k = rc.width / t.wrap.offsetWidth || 1;
     let top = Math.max(0, -rc.top / k), bot = Math.min(t.H, (window.innerHeight - rc.top) / k);
@@ -138,6 +158,16 @@ class Component extends DCLogic {
         el.classList.add('is-live');
         if (t.amp < 0.02) { t.bx = x; t.by = y; }
         t.tx = x; t.ty = y; t.tamp = 1;
+      },
+      drop: (e) => {
+        if (this._rm) return;
+        const el = e.currentTarget;
+        if (!this.topo || this.topo.wrap !== el) this.topoSetup(el);
+        const t = this.topo; if (!t) return;
+        const rc = el.getBoundingClientRect();
+        const k = rc.width / el.offsetWidth || 1;
+        const R = { x: (e.clientX - rc.left) / k, y: (e.clientY - rc.top) / k, t0: performance.now() / 1000, front: 40, a: 0 };
+        t.ripples = (t.ripples || []).concat([R]).slice(-4);
       },
       leave: (e) => {
         e.currentTarget.classList.remove('is-live');
