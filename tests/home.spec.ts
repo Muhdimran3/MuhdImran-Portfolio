@@ -339,26 +339,7 @@ test.describe('contact', () => {
     await expect(status.getByRole('link')).toHaveAttribute('href', `mailto:${profile.email}`);
   });
 
-  test('link cards show label, value and the right href', async ({ page }) => {
-    await page.goto('/');
-    for (const l of site.contact.links) {
-      const link = page.locator('#contact a', { hasText: l.value });
-      await expect(link).toContainText(l.label);
-      await expect(link).toHaveAttribute('href', l.href);
-      if (l.download) await expect(link).toHaveAttribute('download', '');
-    }
-  });
-
-  test('form is beside the link cards on desktop and above them on phones', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    const form = page.locator('#contact form');
-    const cards = page.locator('#contact a', { hasText: site.contact.links[0].value });
-    expect((await cards.boundingBox())!.x).toBeGreaterThan((await form.boundingBox())!.x + (await form.boundingBox())!.width - 1);
-    await page.setViewportSize({ width: 390, height: 844 });
-    const fb = (await form.boundingBox())!;
-    expect((await cards.boundingBox())!.y).toBeGreaterThanOrEqual(fb.y + fb.height);
-  });
+  // The "Find me" card (rows, layout, logos, photo) is covered in design.spec.ts.
 
   test('footer shows copyright and location in muted text', async ({ page }) => {
     await page.goto('/');
@@ -451,24 +432,5 @@ test.describe('architecture breakpoints', () => {
     expect(shot.x + shot.width).toBeLessThanOrEqual((await featured.getByRole('heading').boundingBox())!.x);
     const form = await box(page, '#contact form');
     expect((await box(page, '#contact ul')).x).toBeGreaterThanOrEqual(form.x + form.width);
-  });
-});
-
-test.describe('contact logos', () => {
-  test('email, LinkedIn and GitHub cards show their logo before the label', async ({ page }) => {
-    await page.goto('/');
-    for (const l of site.contact.links.filter((x) => x.icon !== 'resume')) {
-      const card = page.locator('#contact a', { hasText: l.value });
-      const icon = card.locator(`[data-icon="${l.icon}"]`);
-      await expect(icon).toBeVisible();
-      const label = (await card.getByText(l.label, { exact: true }).boundingBox())!;
-      expect((await icon.boundingBox())!.x).toBeLessThan(label.x);
-      // Uses Imran's own logo file from public/logos/contact/, and it loaded.
-      expect(l.logo, l.label).toBe(`/logos/contact/${l.icon}.webp`);
-      const img = icon.locator('img');
-      await expect(img).toHaveAttribute('src', new RegExp(encodeURIComponent(l.logo!)));
-      await img.scrollIntoViewIfNeeded(); // lazy-loaded below the fold
-      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    }
   });
 });

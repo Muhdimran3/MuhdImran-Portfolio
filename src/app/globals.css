@@ -8,6 +8,7 @@
   --surface: #141A29;
   --surface-2: #1C2438;
   --border: #252E44;
+  --border-strong: #3A4566;
   --input-border: #2E3854;
   --text: #ECEEF4;
   --text-soft: #C9CEDB;
@@ -27,6 +28,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input-border: var(--input-border);
   --color-text: var(--text);
   --color-text-soft: var(--text-soft);
@@ -72,5 +74,61 @@
 
   ::placeholder {
     color: var(--placeholder);
+  }
+}
+
+/* Experience timeline (home-page.mockup.html .tl-*): numbered nodes, active entry and
+   hover dimming. Plain CSS because the active state depends on sibling and list state. */
+@layer components {
+  .tl-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--input-border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--placeholder);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .tl-item {
+    transition: opacity 0.3s;
+  }
+  .tl-card {
+    border-color: var(--border);
+    transition: border-color 0.3s;
+  }
+  /* Active: hovered or focused entry; the first one when nothing is. */
+  .tl-item:hover .tl-node,
+  .tl-item:focus-within .tl-node,
+  .tl:not(:hover):not(:focus-within) .tl-item:first-child .tl-node {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: 0 0 0 5px rgba(236, 238, 244, 0.12), 0 0 22px rgba(236, 238, 244, 0.45);
+  }
+  .tl-item:hover .tl-card,
+  .tl-item:focus-within .tl-card {
+    border-color: var(--border-strong);
+  }
+  @media (hover: hover) {
+    .tl:hover .tl-item:not(:hover) {
+      opacity: 0.42;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl-item,
+    .tl-node,
+    .tl-card {
+      transition: none;
+    }
   }
 }

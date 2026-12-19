@@ -11,7 +11,7 @@ export function ContactIcon({ icon, logo }: Props) {
     <span
       aria-hidden="true"
       data-icon={icon}
-      className="flex size-10 flex-none items-center justify-center rounded-plate bg-white"
+      className="flex size-11 flex-none items-center justify-center rounded-plate bg-white"
     >
       {logo ? (
         <Image src={logo} alt="" width={24} height={24} className="size-6 object-contain" />

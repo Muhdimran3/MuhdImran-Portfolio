@@ -17,6 +17,7 @@ export type Profile = {
   highlights: { title: string; caption: string; accent?: boolean }[];
   email: string;
   links: { linkedin: string; github: string; cv: string };
+  contactLinks: ContactLink[]; // rows of the Contact "Find me" card, in order
   openTo: string;          // Contact section pitch
   seo: { title: string; description: string };
 };
@@ -84,12 +85,13 @@ export type Achievement = {
 export type NavItem = { id: string; label: string };
 
 export type ContactLink = {
-  label: string;
-  value: string;
+  title: string;             // 16px 600, e.g. "Let’s connect"
+  subtitle: string;          // 14px muted, e.g. "on LinkedIn · in/imran-mdali"
   href: string;
   icon: 'email' | 'linkedin' | 'github' | 'resume';
-  /** Logo image from public/logos/contact/; cards without one use a built-in icon. */
+  /** Logo image from public/logos/contact/; rows without one use a built-in icon. */
   logo?: string;
+  external?: boolean;        // opens in a new tab (target="_blank" rel="noopener noreferrer")
   download?: boolean;
 };
 
@@ -124,7 +126,7 @@ export type SiteCopy = {
       submit: string;
       notReady: string;
     };
-    links: ContactLink[];
+    findMe: { heading: string; photo: Img };
   };
   footer: { copyright: string };
 };

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Design references (mockup logic to port), not site code.
+    "docs/**",
     "test-results/**",
     "playwright-report/**",
   ]),
