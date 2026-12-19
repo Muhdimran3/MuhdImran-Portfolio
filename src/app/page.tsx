@@ -11,6 +11,7 @@ import { Hero } from '@/components/sections/Hero';
 import { Projects } from '@/components/sections/Projects';
 import { Timeline } from '@/components/sections/Timeline';
 import { TopoArea } from '@/components/TopoArea';
+import { MotionLoader } from '@/components/motion/MotionLoader';
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
         <Achievements achievements={achievements} copy={site.achievements} />
         <Contact pitch={profile.openTo} email={profile.email} links={profile.contactLinks} copy={site.contact} />
       </TopoArea>
+      <MotionLoader />
     </main>
   );
 }
