@@ -18,9 +18,9 @@ export const site: SiteCopy = {
     background: { src: '/hero/mountains-sunset.webp', alt: '', width: 2400, height: 1350 },
     portrait: {
       src: '/hero/portrait-cutout.webp',
-      alt: 'Muhammad Imran in a navy double-breasted suit, holding his graduation robe',
-      width: 726,
-      height: 1821,
+      alt: 'Muhammad Imran smiling in a navy double-breasted suit, holding his graduation robe',
+      width: 813,
+      height: 1400,
     },
     primaryCta: 'View projects',
     secondaryCta: 'Download CV',
@@ -74,12 +74,15 @@ export const site: SiteCopy = {
       submit: 'Send message',
       notReady: 'Sending from this form isn’t switched on yet. Please email me directly:',
     },
-    links: [
-      { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, icon: 'email', logo: '/logos/contact/email.webp' },
-      { label: 'LinkedIn', value: 'in/imran-mdali', href: profile.links.linkedin, icon: 'linkedin', logo: '/logos/contact/linkedin.webp' },
-      { label: 'GitHub', value: 'Muhdimran3', href: profile.links.github, icon: 'github', logo: '/logos/contact/github.webp' },
-      { label: 'Resume', value: 'Download CV (PDF)', href: profile.links.cv, icon: 'resume', download: true },
-    ],
+    findMe: {
+      heading: 'Find me',
+      photo: {
+        src: '/contact/contact-photo.webp',
+        alt: 'Muhammad Imran in a navy double-breasted suit, seated and looking ahead',
+        width: 1200,
+        height: 900,
+      },
+    },
   },
   // Static year: `new Date()` breaks prerendering under cacheComponents.
   footer: { copyright: `© 2026 ${profile.fullName}` },

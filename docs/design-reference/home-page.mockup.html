@@ -1,9 +1,9 @@
-<!-- Design reference exported from the approved Claude Design mockup. Not runnable as-is: it uses the canvas template syntax ({{accent}} = #F2A45C, <x-dc>, <helmet>). Copy the layout, CSS values and copy text from it; build real React components. -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Portfolio home page</title>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -27,6 +27,7 @@ a{color:inherit;text-decoration:none}
 input::placeholder,textarea::placeholder{color:#7D869C}
 .swap{position:relative}.swap .b{position:absolute;inset:0;opacity:0;transition:opacity .45s}
 .swap:hover .b,.swap:focus-within .b{opacity:1}
+.fm-row .fm-ext{transition:color .2s}.fm-row:hover .fm-ext,.fm-row:focus-visible .fm-ext{color:#F2A45C}
 .hero-btns{justify-content:center}.hero-shade{display:none}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px}
 @container pf (min-width: 640px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.cards,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.certs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -37,14 +38,27 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 .portrait{height:720px}
 .about{grid-template-columns:5fr 7fr;gap:72px;align-items:center}.tiles{grid-template-columns:repeat(7,minmax(0,1fr))}
 .feat{grid-template-columns:7fr 5fr;gap:48px;align-items:center}
-.tl-item{grid-template-columns:200px minmax(0,1fr);gap:40px}.award{grid-template-columns:6fr 5fr;gap:40px}.contact{grid-template-columns:7fr 5fr;gap:32px;align-items:start}}
+.tl-item{grid-template-columns:200px minmax(0,1fr);gap:40px}.tl-item:not(:last-child) .tl-date::after{content:"";position:absolute;left:17.5px;top:44px;bottom:-22px;width:1px;background:linear-gradient(180deg,#3A4566,#252E44)}.award{grid-template-columns:6fr 5fr;gap:40px}.contact{grid-template-columns:7fr 5fr;gap:32px;align-items:start}}
+.tl-date{position:relative;padding-left:52px;min-height:40px}
+.tl-node{position:absolute;left:0;top:0;width:36px;height:36px;box-sizing:border-box;border-radius:50%;border:1px solid #2E3854;background:#0B0F1A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#7D869C;transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.tl-item{transition:opacity .3s}.tl-card{transition:border-color .3s}
+.tl-item:hover .tl-node,.tl-item:focus-within .tl-node,.tl:not(:hover):not(:focus-within) .tl-item:first-child .tl-node{background:#ECEEF4;border-color:#ECEEF4;color:#0B0F1A;box-shadow:0 0 0 5px rgba(236,238,244,.12),0 0 22px rgba(236,238,244,.45)}
+.tl-item:hover .tl-card,.tl-item:focus-within .tl-card{border-color:#3A4566}
+@media (hover: hover){.tl:hover .tl-item:not(:hover){opacity:.42}}
+@media (prefers-reduced-motion: reduce){.tl-item,.tl-node,.tl-card{transition:none}}
+.topo-wrap{position:relative;--x:-999px;--y:-999px}
+.topo-wrap>section{position:relative;z-index:1}
+.topo-canvas,.topo-shade{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 280px,#000 calc(100% - 140px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 280px,#000 calc(100% - 140px),transparent 100%)}
+.topo-shade{background:radial-gradient(380px circle at var(--x) var(--y),rgba(4,6,12,.6) 0%,rgba(4,6,12,.28) 45%,transparent 100%);opacity:0;transition:opacity .5s}
+.topo-wrap.is-live .topo-shade{opacity:1}
+@media (hover: none),(prefers-reduced-motion: reduce){.topo-shade{display:none}}
 @media (prefers-reduced-motion: reduce){.swap .b,.tile{transition:none}.tile:hover{transform:none}}
 </style>
 </helmet>
 <div style="container-type: inline-size; container-name: pf; width: 100%; background: #0B0F1A; color: #ECEEF4; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
 
 <header id="home" style="position: relative; overflow: hidden; min-height: 820px; display: flex; flex-direction: column">
-<img src="/hero/mountains-sunset.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+<img src="/_blob/ca02cf7dec517b1ee052b6acb3a6a285" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
 <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,15,26,0.55) 0%, rgba(11,15,26,0) 20%, rgba(11,15,26,0.1) 45%, rgba(11,15,26,0.88) 80%, #0B0F1A 100%)"></div>
 <div class="hero-shade" aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,15,26,0.85) 0%, rgba(11,15,26,0.55) 38%, rgba(11,15,26,0) 62%)"></div>
 
@@ -64,7 +78,7 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 </nav>
 
 <div class="hero-inner" style="position: relative; z-index: 1; flex: 1">
-<img class="portrait" src="/hero/portrait-cutout.webp" alt="Muhammad Imran in a navy double-breasted suit, holding his graduation robe">
+<img class="portrait" src="/_blob/f29bb40a4305df6f96546dd79e7e13ce" alt="Muhammad Imran smiling in a navy double-breasted suit, holding his graduation robe">
 <div class="hero-text">
 <p style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; color: {{accent}}">Software Engineer · Kuala Lumpur</p>
 <h1 style="margin: 0; font-weight: 800; font-size: clamp(46px, 7.2cqw, 96px); line-height: 0.98; letter-spacing: -0.035em">Muhammad Imran<br><span style="color: #B9C0D0; font-weight: 300; letter-spacing: -0.025em">Muhammad Ali</span></h1>
@@ -77,12 +91,15 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 </div>
 </div>
 </header>
+<div class="topo-wrap" onPointerMove="{{ track }}" onPointerLeave="{{ leave }}">
+<canvas class="topo-canvas" aria-hidden="true"></canvas>
+<div class="topo-shade" aria-hidden="true"></div>
 
 <section id="about" style="padding: clamp(64px, 8cqw, 120px) clamp(20px, 6cqw, 112px)">
 <div class="about" style="max-width: 1200px; margin: 0 auto">
 <div class="swap" tabindex="0" aria-label="Photo: graduation, and on hover, at the Deloitte office" style="border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 5; background: #141A29; border: 1px solid #252E44">
-<img src="/about/graduation.webp" alt="Muhammad Imran at IIUM holding his degree scroll" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
-<img class="b" src="/about/deloitte-office.webp" alt="Muhammad Imran at the Deloitte office in Kuala Lumpur" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
+<img src="/_blob/e0f04209370fe2b7da526618db26c2f7" alt="Muhammad Imran at IIUM holding his degree scroll" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+<img class="b" src="/_blob/bd338c0389df77da7bfb57f9d15b634c" alt="Muhammad Imran at the Deloitte office in Kuala Lumpur" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
 </div>
 <div style="display: flex; flex-direction: column; gap: 24px">
 <p style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; color: {{accent}}">About</p>
@@ -96,19 +113,19 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 <div style="display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-size: 13px; font-weight: 600; color: #A0A8BC">Tech stack</p>
 <div class="tiles">
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/java.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Java</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/springboot.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Spring Boot</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/typescript.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">TypeScript</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/react.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">React</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/angular.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Angular</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/nodejs.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Node.js</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/postgresql.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">PostgreSQL</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/dbeaver.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">DBeaver</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/kafka.svg" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Kafka</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/docker.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Docker</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/aws.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">AWS</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/firebase.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Firebase</span></div>
-<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/logos/stack/flutter.webp" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Flutter</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/c2ef5ceb27a89e23742d64913c5b7b82" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Java</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/e3aba66df2fa656370d9deccfaec3f45" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Spring Boot</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/851c814aacbf94bfa1738c6f48597d4b" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">TypeScript</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/8685a586d894dcc2c65bea14b7ffbcb4" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">React</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/d2ce4cd5da0f9a073be6ab3b016351ba" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Angular</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/9ba9dfb38f7e6a3a996c919ed5ed7b63" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Node.js</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/6c0766df3f3b507c4922c204ab05e939" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">PostgreSQL</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/e5c7bbeb8baf0dfb62e658953b16a454" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">DBeaver</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/4d0785ce947dca3031675cf046a2b8ec" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Kafka</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/c294d90de906524a47d008f4892ec44d" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Docker</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/297270f4131c2dcdf2ae287877cf4187" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">AWS</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/3798aacb1c54b61e593892e2f25fb7c2" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Firebase</span></div>
+<div class="tile" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 12px; border-radius: 16px; background: #141A29; border: 1px solid #252E44"><div style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="/_blob/2cb9fd9e779c0460ec3fae4495774089" alt="" style="width: 40px; height: 40px; object-fit: contain"></div><span style="font-size: 13px; font-weight: 500; color: #ECEEF4; text-align: center; line-height: 1.3">Flutter</span></div>
 </div>
 </div>
 </div>
@@ -120,9 +137,9 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 <div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; color: {{accent}}">Experience and education</p><h2 style="margin: 0; font-size: clamp(30px, 3.6cqw, 46px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em">From enterprise sprints to the lecture hall.</h2></div>
 <div class="tl" style="display: flex; flex-direction: column; gap: 20px">
 <div class="tl-item">
-<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Mar 2026 – Sep 2026</span><span style="font-size: 14px; color: #A0A8BC">Kuala Lumpur</span></div>
-<div style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/logos/orgs/deloitte.webp" alt="Deloitte logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Deloitte Malaysia</h3><span style="font-size: 15px; color: #C9CEDB">Software Development Intern · Innovation &amp; Cloud Development Centre</span></div></div>
+<div class="tl-date" style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span class="tl-node" aria-hidden="true">1</span><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Mar 2026 – Sep 2026</span><span style="font-size: 14px; color: #A0A8BC">Kuala Lumpur</span></div>
+<div class="tl-card" style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/_blob/7acbde146905ab5d8b22edfc2e48d5f0" alt="Deloitte logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Deloitte Malaysia</h3><span style="font-size: 15px; color: #C9CEDB">Software Development Intern · Innovation &amp; Cloud Development Centre</span></div></div>
 <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #C9CEDB">
 <li>Refactored legacy JavaServer Pages into modular, type-safe React and TypeScript components, speeding up client migration.</li>
 <li>Integrated Spring Boot and Node.js REST APIs into React state, removing data-mapping bugs through network analysis.</li>
@@ -132,22 +149,22 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 </div>
 </div>
 <div class="tl-item">
-<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Oct 2022 – Oct 2026</span><span style="font-size: 14px; color: #A0A8BC">Kuala Lumpur</span></div>
-<div style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/logos/orgs/iium.webp" alt="IIUM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">International Islamic University Malaysia</h3><span style="font-size: 15px; color: #C9CEDB">Bachelor of Computer Science (Honours)</span></div></div>
+<div class="tl-date" style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span class="tl-node" aria-hidden="true">2</span><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Oct 2022 – Oct 2026</span><span style="font-size: 14px; color: #A0A8BC">Kuala Lumpur</span></div>
+<div class="tl-card" style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/_blob/a4f4ca6cd2bc8c1f86dee3d8b1e428cf" alt="IIUM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">International Islamic University Malaysia</h3><span style="font-size: 15px; color: #C9CEDB">Bachelor of Computer Science (Honours)</span></div></div>
 <p style="margin: 0; color: #C9CEDB">Specialisation in Software Engineering. Coursework in data structures and algorithms, object-oriented programming, web technologies and software engineering principles. Final year project: Pocket Doctor.</p>
 </div>
 </div>
 <div class="tl-item">
-<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Sep 2021 – Jul 2022</span><span style="font-size: 14px; color: #A0A8BC">Pahang</span></div>
-<div style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/logos/orgs/cfs.webp" alt="CFS IIUM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Centre for Foundation Studies, IIUM</h3><span style="font-size: 15px; color: #C9CEDB">Foundation in ICT and Engineering</span></div></div>
+<div class="tl-date" style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span class="tl-node" aria-hidden="true">3</span><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Sep 2021 – Jul 2022</span><span style="font-size: 14px; color: #A0A8BC">Pahang</span></div>
+<div class="tl-card" style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/_blob/9cf294ce130cdf2a01ba6f7715719fd0" alt="CFS IIUM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Centre for Foundation Studies, IIUM</h3><span style="font-size: 15px; color: #C9CEDB">Foundation in ICT and Engineering</span></div></div>
 </div>
 </div>
 <div class="tl-item">
-<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Jun 2016 – Mar 2021</span><span style="font-size: 14px; color: #A0A8BC">Batu Pahat, Johor</span></div>
-<div style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/logos/orgs/mrsm.webp" alt="MRSM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">MRSM Batu Pahat</h3><span style="font-size: 15px; color: #C9CEDB">Maktab Rendah Sains MARA · Pure Science stream</span></div></div>
+<div class="tl-date" style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><span class="tl-node" aria-hidden="true">4</span><span style="font-size: 15px; font-weight: 600; color: #ECEEF4">Jun 2016 – Mar 2021</span><span style="font-size: 14px; color: #A0A8BC">Batu Pahat, Johor</span></div>
+<div class="tl-card" style="display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 2.2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
+<div style="display: flex; align-items: center; gap: 16px"><div style="flex: none; width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center"><img src="/_blob/53bb60dd3e9fa35b1c535cb4807175b0" alt="MRSM logo" style="width: 100%; height: 100%; object-fit: contain"></div><div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">MRSM Batu Pahat</h3><span style="font-size: 15px; color: #C9CEDB">Maktab Rendah Sains MARA · Pure Science stream</span></div></div>
 </div>
 </div>
 </div>
@@ -162,7 +179,7 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 </div>
 
 <article class="feat" style="padding: clamp(16px, 2cqw, 28px); border-radius: 24px; background: #141A29; border: 1px solid #252E44">
-<div style="border-radius: 14px; overflow: hidden; border: 1px solid #252E44; background: #0B0F1A"><img src="/projects/exposure-radar/dashboard.webp" alt="Exposure Radar: typhoon over George Town with 1,104 policies affected and RM 750.1M at risk" style="display: block; width: 100%; height: auto"></div>
+<div style="border-radius: 14px; overflow: hidden; border: 1px solid #252E44; background: #0B0F1A"><img src="/_blob/8a8fa5253bbb4e7318f2e0ed7d003916" alt="Exposure Radar: typhoon over George Town with 1,104 policies affected and RM 750.1M at risk" style="display: block; width: 100%; height: auto"></div>
 <div style="display: flex; flex-direction: column; gap: 18px; padding: 4px 8px">
 <span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(242,164,92,0.14); color: {{accent}}; border: 1px solid rgba(242,164,92,0.4)">1st Runner-Up · Chubb AI-Powered Hackathon 2026</span>
 <h3 style="margin: 0; font-size: clamp(26px, 2.6cqw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -0.025em">Exposure Radar</h3>
@@ -175,7 +192,7 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 
 <div class="cards">
 <article style="display: flex; flex-direction: column; gap: 16px; padding: clamp(16px, 2cqw, 24px); border-radius: 24px; background: #141A29; border: 1px solid #252E44">
-<div style="border-radius: 14px; overflow: hidden; border: 1px solid #252E44; aspect-ratio: 16 / 9; background: #E4E6EB"><img src="/projects/apac-claims/report-incident.webp" alt="APAC Claims Workbench: report an incident screen" style="width: 100%; height: 100%; object-fit: cover; object-position: 30% 0%"></div>
+<div style="border-radius: 14px; overflow: hidden; border: 1px solid #252E44; aspect-ratio: 16 / 9; background: #E4E6EB"><img src="/_blob/7b4d475dceda99b4254b1e7e6f33c7a0" alt="APAC Claims Workbench: report an incident screen" style="width: 100%; height: 100%; object-fit: cover; object-position: 30% 0%"></div>
 <h3 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">APAC Claims Platform</h3>
 <p style="margin: 0; color: #C9CEDB">Event-driven claims management for claimants, officers and managers, from submission to decision.</p>
 <p style="margin: 0; font-size: 14px; color: #A0A8BC">Full-stack developer · Nov 2026</p>
@@ -183,7 +200,7 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 <a href="#apac-claims" style="margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: {{accent}}">Case study →</a>
 </article>
 <article style="display: flex; flex-direction: column; gap: 16px; padding: clamp(16px, 2cqw, 24px); border-radius: 24px; background: #141A29; border: 1px solid #252E44">
-<div style="border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; background: #1C2438; display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 16px"><img src="/projects/pocket-doctor/home.webp" alt="Pocket Doctor home screen" style="height: 100%; width: auto; object-fit: contain; object-position: top"><img src="/projects/pocket-doctor/chat.webp" alt="Pocket Doctor symptom-checker chat" style="height: 100%; width: auto; object-fit: contain; object-position: top"></div>
+<div style="border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; background: #1C2438; display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 16px"><img src="/_blob/384daa2d3e63cdf0a6fa25e4ec02fb46" alt="Pocket Doctor home screen" style="height: 100%; width: auto; object-fit: contain; object-position: top"><img src="/_blob/2eb18976749b00a12a3832035e009165" alt="Pocket Doctor symptom-checker chat" style="height: 100%; width: auto; object-fit: contain; object-position: top"></div>
 <h3 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Pocket Doctor</h3>
 <p style="margin: 0; color: #C9CEDB">AI symptom checker and medicine reminders for Android and iOS, built as a final year project.</p>
 <p style="margin: 0; font-size: 14px; color: #A0A8BC">Lead developer · Mar 2025 – Jan 2026</p>
@@ -197,7 +214,7 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; color: {{accent}}">Achievements</p><h2 style="margin: 0; font-size: clamp(30px, 3.6cqw, 46px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em">Recognised by the people who would use it.</h2></div>
 <article class="award" style="padding: clamp(16px, 2cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44; border-color: rgba(242,164,92,0.35)">
-<div style="border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3"><img src="/achievements/chubb-team.webp" alt="Team 5 holding their prizes in front of the Chubb banner" style="width: 100%; height: 100%; object-fit: cover"></div>
+<div style="border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3"><img src="/_blob/32959a22f88404768848f519356d9b91" alt="Team 5 holding their prizes in front of the Chubb banner" style="width: 100%; height: 100%; object-fit: cover"></div>
 <div style="display: flex; flex-direction: column; gap: 16px; justify-content: center; padding: 4px 8px">
 <span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(242,164,92,0.14); color: {{accent}}; border: 1px solid rgba(242,164,92,0.4)">Award · 15 December 2026</span>
 <h3 style="margin: 0; font-size: clamp(30px, 3.4cqw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05">1st Runner-Up</h3>
@@ -208,11 +225,11 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 </article>
 <div class="certs">
 <a id="cert-runnerup" href="#cert-runnerup" style="display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<img src="/achievements/chubb-1st-runner-up.webp" alt="Certificate of Achievement, 1st Runner-Up, Team 5" style="flex: none; width: 84px; height: 118px; object-fit: cover; border-radius: 8px; background: #FFFFFF">
+<img src="/_blob/872961638f10a40e08f18e03f5905144" alt="Certificate of Achievement, 1st Runner-Up, Team 5" style="flex: none; width: 84px; height: 118px; object-fit: cover; border-radius: 8px; background: #FFFFFF">
 <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 800; letter-spacing: -0.01em">Certificate of Achievement</span><span style="font-size: 14px; color: #A0A8BC">1st Runner-Up · Chubb AI-Powered Hackathon 2026</span><span style="font-size: 14px; font-weight: 600; color: {{accent}}">View →</span></span>
 </a>
 <a href="#cert-participation" style="display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 20px; background: #141A29; border: 1px solid #252E44">
-<img src="/achievements/chubb-participation.webp" alt="Certificate of Participation, Chubb AI-Powered Hackathon 2026" style="flex: none; width: 118px; height: 84px; object-fit: cover; border-radius: 8px; background: #FFFFFF">
+<img src="/_blob/358131e5691b00d6baf019b6a7b88eb7" alt="Certificate of Participation, Chubb AI-Powered Hackathon 2026" style="flex: none; width: 118px; height: 84px; object-fit: cover; border-radius: 8px; background: #FFFFFF">
 <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 800; letter-spacing: -0.01em">Certificate of Participation</span><span style="font-size: 14px; color: #A0A8BC">Chubb AI-Powered Hackathon 2026</span><span style="font-size: 14px; font-weight: 600; color: {{accent}}">View →</span></span>
 </a>
 </div>
@@ -228,25 +245,170 @@ input::placeholder,textarea::placeholder{color:#7D869C}
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="c-msg" style="font-size: 14px; font-weight: 600; color: #C9CEDB">Message</label><textarea id="c-msg" rows="5" placeholder="Tell me about the role or project" style="display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 16px; border-radius: 12px; background: #0B0F1A; border: 1px solid #2E3854; color: #ECEEF4; font: inherit; font-size: 16px; resize: vertical"></textarea></div>
 <button type="submit" class="btn" style="align-self: flex-start; border: 0; cursor: pointer; background: {{accent}}; color: #1A1206; font-family: inherit">Send message</button>
 </form>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<a href="mailto:imran.aliani96@gmail.com" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 14px 20px; border-radius: 20px; background: #141A29; border: 1px solid #252E44"><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A0A8BC">Email</span><span style="font-size: 16px; font-weight: 600">imran.aliani96@gmail.com</span></span><span style="color: {{accent}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
-<a href="http://www.linkedin.com/in/imran-mdali" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 14px 20px; border-radius: 20px; background: #141A29; border: 1px solid #252E44"><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A0A8BC">LinkedIn</span><span style="font-size: 16px; font-weight: 600">in/imran-mdali</span></span><span style="color: {{accent}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
-<a href="https://github.com/Muhdimran3" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 14px 20px; border-radius: 20px; background: #141A29; border: 1px solid #252E44"><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A0A8BC">GitHub</span><span style="font-size: 16px; font-weight: 600">Muhdimran3</span></span><span style="color: {{accent}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
-<a href="#cv" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 14px 20px; border-radius: 20px; background: #141A29; border: 1px solid #252E44"><span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #A0A8BC">Resume</span><span style="font-size: 16px; font-weight: 600">Download CV (PDF)</span></span><span style="color: {{accent}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>
+<div class="findme" style="display: flex; flex-direction: column; gap: 20px; padding: clamp(20px, 2.4cqw, 28px); border-radius: 20px; background: #141A29; border: 1px solid #252E44">
+<h3 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Find me</h3>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="border-bottom: 1px solid #252E44;"><a class="fm-row" href="mailto:imran.aliani96@gmail.com" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 14px 4px"><span style="flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="#4285F4" d="M2 7v11a1.5 1.5 0 0 0 1.5 1.5H6V10.2z"/><path fill="#34A853" d="M18 19.5h2.5A1.5 1.5 0 0 0 22 18V7l-4 3.2z"/><path fill="#EA4335" d="M6 10.2V5.6l6 4.6 6-4.6v4.6l-6 4.6z"/><path fill="#FBBC04" d="M18 5.6v4.6L22 7v-.8a1.7 1.7 0 0 0-2.7-1.4z"/><path fill="#C5221F" d="M2 7l4 3.2V5.6l-1.3-.8A1.7 1.7 0 0 0 2 6.2z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Email</span><span style="font-size: 14px; color: #A0A8BC; overflow-wrap: anywhere">imran.aliani96@gmail.com</span></span><span class="fm-ext" style="flex: none; color: #7D869C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></span></a></li>
+<li style="border-bottom: 1px solid #252E44;"><a class="fm-row" href="https://www.linkedin.com/in/imran-mdali" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 14px 4px"><span style="flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path fill="#0A66C2" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Let’s connect</span><span style="font-size: 14px; color: #A0A8BC; overflow-wrap: anywhere">on LinkedIn · in/imran-mdali</span></span><span class="fm-ext" style="flex: none; color: #7D869C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></span></a></li>
+<li style="border-bottom: 1px solid #252E44;"><a class="fm-row" href="https://github.com/Muhdimran3" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 14px 4px"><span style="flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57l-.01-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.21.69.82.57A12 12 0 0 0 12 .3"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">GitHub</span><span style="font-size: 14px; color: #A0A8BC; overflow-wrap: anywhere">@Muhdimran3</span></span><span class="fm-ext" style="flex: none; color: #7D869C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></span></a></li>
+<li style=""><a class="fm-row" href="#cv" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 14px 4px"><span style="flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFFFFF"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0F1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Resume</span><span style="font-size: 14px; color: #A0A8BC; overflow-wrap: anywhere">Download CV (PDF)</span></span><span class="fm-ext" style="flex: none; color: #7D869C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></span></a></li>
+</ul>
+<img src="/_blob/61585a3886086c64548325184de9db4b" alt="Muhammad Imran in a navy double-breasted suit, seated and looking ahead" loading="lazy" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; border-radius: 16px; border: 1px solid #252E44">
 </div>
 </div>
 </div>
 </section>
+</div>
 <footer style="padding: 28px clamp(20px, 6cqw, 112px); border-top: 1px solid #1C2438; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #A0A8BC">
 <span>© 2026 Muhammad Imran Muhammad Ali</span><span>Kuala Lumpur, Malaysia</span>
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A45C","options":["#F2A45C","#F7C59F","#7FB2FF","#8FBF9F"]},"$preview":{"width":1440,"height":6110}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F2A45C","options":["#F2A45C","#F7C59F","#7FB2FF","#8FBF9F"]},"$preview":{"width":1440,"height":6400}}'>
 class Component extends DCLogic {
+  componentDidMount() {
+    const mm = (q) => window.matchMedia && window.matchMedia(q).matches;
+    this._rm = mm('(prefers-reduced-motion: reduce)');
+    this._touch = mm('(hover: none)');
+    this._t = setTimeout(() => {
+      const wrap = document.querySelector('.topo-wrap');
+      if (!wrap) return;
+      this.topoSetup(wrap);
+      if (window.ResizeObserver) {
+        this._ro = new ResizeObserver(() => {
+          const t = this.topo;
+          if (t && (Math.abs(wrap.offsetWidth - t.W) > 2 || Math.abs(wrap.offsetHeight - t.H) > 2)) this.topoSetup(wrap);
+        });
+        this._ro.observe(wrap);
+      }
+      if (!this._rm) this._raf = requestAnimationFrame((ts) => this.topoLoop(ts));
+    }, 60);
+  }
+  componentWillUnmount() {
+    clearTimeout(this._t);
+    cancelAnimationFrame(this._raf);
+    if (this._ro) this._ro.disconnect();
+  }
+  hash(i, j) {
+    let n = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+  vn(x, y, f) {
+    x /= f; y /= f;
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    const a = this.hash(i, j), b = this.hash(i + 1, j), c = this.hash(i, j + 1), d = this.hash(i + 1, j + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  field(x, y, tm) {
+    const r = this.vn(x + tm * 9, y - tm * 6, 320) + 0.3 * this.vn(x - tm * 15 + 977, y + tm * 8 + 331, 160) + 0.04 * this.vn(x + 51, y + tm * 10 + 712, 80);
+    return (r / 1.34 - 0.12) / 0.76;
+  }
+  topoSetup(wrap) {
+    const cv = wrap.querySelector('.topo-canvas');
+    const W = wrap.offsetWidth, H = wrap.offsetHeight;
+    if (!cv || !W || !H) return;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (W * H * dpr * dpr > 24e6 || H * dpr > 16000) dpr = 1;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const old = this.topo;
+    this.topo = { wrap, cv, ctx: cv.getContext('2d'), W, H, dpr, S: 8,
+      bx: old ? old.bx : -9999, by: old ? old.by : -9999, tx: old ? old.tx : -9999, ty: old ? old.ty : -9999,
+      amp: old ? old.amp : 0, tamp: old ? old.tamp : 0, tm: old ? old.tm : 0 };
+    this.topoDraw(0, 0, W, H);
+  }
+  topoDraw(x0, y0, x1, y1) {
+    const t = this.topo, { ctx, S, dpr, W, H, tm } = t;
+    const SIG2 = 2 * 120 * 120, STEP = 0.075;
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
+    if (x1 <= x0 || y1 <= y0) return;
+    const i0 = Math.floor(x0 / S) - 1, i1 = Math.ceil(x1 / S) + 1, j0 = Math.floor(y0 / S) - 1, j1 = Math.ceil(y1 / S) + 1;
+    const w = i1 - i0 + 1, h = new Float32Array(w * (j1 - j0 + 1));
+    const useB = t.amp > 0.001, gc = useB ? this.field(t.bx, t.by, tm) : 0;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = i * S, y = j * S;
+      let v = this.field(x, y, tm);
+      if (useB) { const dx = x - t.bx, dy = y - t.by; const wt = t.amp * Math.exp(-(dx * dx + dy * dy) / SIG2); if (wt > 0.0005) v += wt * (0.85 + 0.85 * (gc - v)); }
+      h[(j - j0) * w + (i - i0)] = v;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+    ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    if (useB) {
+      const gr = ctx.createRadialGradient(t.bx, t.by, 0, t.bx, t.by, 330);
+      gr.addColorStop(0, 'rgba(222,228,240,' + (0.2 + 0.4 * t.amp) + ')');
+      gr.addColorStop(1, 'rgba(138,147,171,0.2)');
+      ctx.strokeStyle = gr;
+    } else ctx.strokeStyle = 'rgba(138,147,171,0.2)';
+    ctx.lineWidth = 1.15; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+      const r = (j - j0) * w + (i - i0);
+      const a = h[r], b = h[r + 1], c = h[r + w + 1], d = h[r + w];
+      const mn = Math.min(a, b, c, d), mx = Math.max(a, b, c, d);
+      const x = i * S, y = j * S;
+      for (let L = Math.ceil(mn / STEP) * STEP; L < mx; L += STEP) {
+        const idx = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
+        if (idx === 0 || idx === 15) continue;
+        const tx = x + S * (L - a) / (b - a), ry = y + S * (L - b) / (c - b);
+        const bx = x + S * (L - d) / (c - d), ly = y + S * (L - a) / (d - a);
+        switch (idx) {
+          case 1: case 14: ctx.moveTo(x, ly); ctx.lineTo(bx, y + S); break;
+          case 2: case 13: ctx.moveTo(bx, y + S); ctx.lineTo(x + S, ry); break;
+          case 3: case 12: ctx.moveTo(x, ly); ctx.lineTo(x + S, ry); break;
+          case 4: case 11: ctx.moveTo(tx, y); ctx.lineTo(x + S, ry); break;
+          case 6: case 9: ctx.moveTo(tx, y); ctx.lineTo(bx, y + S); break;
+          case 7: case 8: ctx.moveTo(x, ly); ctx.lineTo(tx, y); break;
+          case 5: ctx.moveTo(tx, y); ctx.lineTo(x + S, ry); ctx.moveTo(x, ly); ctx.lineTo(bx, y + S); break;
+          case 10: ctx.moveTo(x, ly); ctx.lineTo(tx, y); ctx.moveTo(bx, y + S); ctx.lineTo(x + S, ry); break;
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  topoLoop(ts) {
+    this._raf = requestAnimationFrame((n) => this.topoLoop(n));
+    const t = this.topo; if (!t) return;
+    if (this._last && ts - this._last < 33) return;
+    const dt = this._last ? Math.min(0.1, (ts - this._last) / 1000) : 0.033;
+    this._last = ts;
+    t.tm += dt * 0.7;
+    t.bx += (t.tx - t.bx) * 0.2; t.by += (t.ty - t.by) * 0.2;
+    t.amp += (t.tamp - t.amp) * 0.1;
+    if (t.tamp === 0 && t.amp < 0.003) t.amp = 0;
+    const rc = t.wrap.getBoundingClientRect();
+    const k = rc.width / t.wrap.offsetWidth || 1;
+    let top = Math.max(0, -rc.top / k), bot = Math.min(t.H, (window.innerHeight - rc.top) / k);
+    if (bot <= top) return;
+    if (bot - top > 1400) {
+      const c = t.amp > 0 ? t.by : top + 700;
+      top = Math.max(top, c - 700); bot = Math.min(bot, top + 1400);
+    }
+    this.topoDraw(0, top, t.W, bot);
+  }
   renderVals() {
     return {
-      accent: this.props.accent ?? '#F2A45C'
+      accent: this.props.accent ?? '#F2A45C',
+      track: (e) => {
+        if (this._rm || this._touch) return;
+        const el = e.currentTarget;
+        if (!this.topo || this.topo.wrap !== el) this.topoSetup(el);
+        const t = this.topo; if (!t) return;
+        const rc = el.getBoundingClientRect();
+        const k = rc.width / el.offsetWidth || 1;
+        const x = (e.clientX - rc.left) / k, y = (e.clientY - rc.top) / k;
+        el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
+        el.classList.add('is-live');
+        if (t.amp < 0.02) { t.bx = x; t.by = y; }
+        t.tx = x; t.ty = y; t.tamp = 1;
+      },
+      leave: (e) => {
+        e.currentTarget.classList.remove('is-live');
+        if (this.topo) this.topo.tamp = 0;
+      }
     };
   }
 }

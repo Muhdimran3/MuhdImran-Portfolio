@@ -33,8 +33,8 @@ export function Hero({ profile, copy }: Props) {
           alt={portrait.alt}
           width={portrait.width}
           height={portrait.height}
-          loading="eager"
-          sizes="(min-width: 1024px) 288px, (min-width: 640px) 192px, 160px"
+          preload // LCP element on phones: preload with fetchpriority=high
+          sizes="(min-width: 1024px) 418px, (min-width: 640px) 279px, 232px"
           className="h-[400px] w-auto flex-none sm:h-[480px] lg:h-[720px]"
           style={{ maskImage: portraitMask, WebkitMaskImage: portraitMask }}
         />
