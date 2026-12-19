@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { profile } from '../content/profile';
+import { projects } from '../content/projects';
 
 // Spec widths, the 320 and 2560 ends, and both sides of the 640 and 1024 breakpoints
 const WIDTHS = [320, 360, 390, 639, 640, 700, 768, 1023, 1024, 1440, 1920, 2560];
@@ -138,4 +139,38 @@ test.describe('metadata', () => {
     expect(img.status()).toBe(200);
     expect(img.headers()['content-type']).toBe('image/jpeg');
   });
+});
+
+// CLAUDE.md's 6 check widths, plus the 320 and 2560 ends of the supported range
+const PROJECT_WIDTHS = [320, 360, 390, 768, 1024, 1440, 1920, 2560];
+
+test.describe('project pages', () => {
+  for (const p of projects) {
+    for (const width of PROJECT_WIDTHS) {
+      test(`${p.slug} loads without horizontal scroll at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const res = await page.goto(`/projects/${p.slug}`);
+        expect(res?.status()).toBe(200);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.name);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        ).toBe(0);
+      });
+    }
+    for (const width of [390, 768, 1440]) {
+      test(`${p.slug} has no serious or critical accessibility violations at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/projects/${p.slug}`);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+      });
+    }
+    test(`${p.slug}: every link and button is at least 44px tall on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/projects/${p.slug}`);
+      for (const el of await page.locator('main a, main button').all()) {
+        expect((await el.boundingBox())!.height, await el.innerText()).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
 });
