@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { profile } from '../content/profile';
 import { motionOn, settle } from './helpers';
 
@@ -125,5 +125,58 @@ test.describe('reveals', () => {
       await expect(el).toHaveCSS('opacity', '1');
       expect(await el.evaluate((e) => e.getAnimations().length)).toBe(0);
     }
+  });
+});
+
+// Vertical offset of a hero parallax layer, from its computed transform.
+const ty = (page: Page, v: string) =>
+  page.locator(`#home [data-parallax="${v}"]`).evaluate((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).m42);
+
+test.describe('hero parallax', () => {
+  test('mountains 40px down, haze 20px down, portrait 20px up across the hero; nothing at the top', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#home [data-parallax]')).toHaveCount(3);
+    await page.mouse.wheel(0, 10);
+    await motionOn(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => ty(page, '40')).toBeCloseTo(0, 0);
+    const h = await page.locator('#home').evaluate((e: HTMLElement) => e.offsetHeight);
+    await page.evaluate((y) => window.scrollTo(0, y), h / 2);
+    await expect.poll(() => ty(page, '40')).toBeCloseTo(20, 0);
+    await page.evaluate((y) => window.scrollTo(0, y), h);
+    await expect.poll(() => ty(page, '40')).toBeCloseTo(40, 0);
+    expect(await ty(page, '20')).toBeCloseTo(20, 0);
+    expect(await ty(page, '-20')).toBeCloseTo(-20, 0);
+  });
+
+  for (const [w, h, why] of [[360, 800, 'small phone'], [844, 390, 'landscape phone']] as const) {
+    test(`parallax off on a ${why} (${w}×${h})`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      await expect(page.locator('#home [data-parallax]')).toHaveCount(3);
+      await page.mouse.wheel(0, 300);
+      await motionOn(page);
+      for (const v of ['40', '20', '-20']) expect(await ty(page, v)).toBe(0);
+    });
+  }
+
+  test('turning a phone to landscape after parallax started switches it off', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.mouse.wheel(0, 300);
+    await motionOn(page);
+    await expect.poll(() => ty(page, '40')).toBeGreaterThan(0);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => ty(page, '40')).toBe(0);
+  });
+
+  test('reduced motion: hero layers never move', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('#home [data-parallax]')).toHaveCount(3);
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForTimeout(300);
+    for (const v of ['40', '20', '-20']) expect(await ty(page, v)).toBe(0);
   });
 });

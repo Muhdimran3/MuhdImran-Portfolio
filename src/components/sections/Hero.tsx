@@ -10,25 +10,30 @@ const shadeLeft =
   'linear-gradient(90deg, rgba(11,15,26,0.85) 0%, rgba(11,15,26,0.55) 38%, rgba(11,15,26,0) 62%)';
 const portraitMask = 'linear-gradient(180deg,#000 78%,transparent 100%)';
 
-// Static hero (Phase 4 adds parallax). Layout from home-page.mockup.html lines 4–47;
-// portrait right of the text from 640px (tablet), per docs/architecture.md.
+// Hero. Layout from home-page.mockup.html lines 4–47; portrait right of the text from
+// 640px (tablet), per docs/architecture.md. data-parallax marks the three layers that the
+// motion code (src/components/motion/motion.ts) shifts on scroll: px at the hero's end.
 export function Hero({ profile, copy }: Props) {
   const { background, portrait } = copy;
   return (
     <section id="home" aria-labelledby="hero-name" className="relative flex min-h-svh flex-col overflow-hidden">
-      <Image
-        src={background.src}
-        alt={background.alt}
-        fill
-        sizes="100vw"
-        preload
-        className="object-cover object-[50%_30%]"
-      />
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: shadeBottom }} />
+      <div data-parallax="40" className="absolute inset-0">
+        <Image
+          src={background.src}
+          alt={background.alt}
+          fill
+          sizes="100vw"
+          preload
+          className="object-cover object-[50%_30%]"
+        />
+      </div>
+      {/* The haze layer: the bottom gradient that blends the photo into the page. */}
+      <div data-parallax="20" aria-hidden="true" className="absolute inset-0" style={{ background: shadeBottom }} />
       <div aria-hidden="true" className="absolute inset-0 hidden sm:block" style={{ background: shadeLeft }} />
 
       <div className="relative z-[1] flex flex-1 flex-col items-center gap-7 px-5 pt-24 pb-14 text-center sm:flex-row-reverse sm:items-end sm:justify-between sm:gap-6 sm:px-[clamp(32px,6vw,112px)] sm:pt-28 sm:pb-0 sm:text-left lg:min-h-[740px] lg:pt-0">
         <Image
+          data-parallax="-20"
           src={portrait.src}
           alt={portrait.alt}
           width={portrait.width}
