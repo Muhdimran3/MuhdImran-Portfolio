@@ -184,6 +184,14 @@ test.describe('project page navigation', () => {
     await expect(page.locator('#about')).toBeInViewport();
   });
 
+  test('the logo link names where it goes: the home page, not "top" of a project page', async ({ page }) => {
+    await page.goto('/projects/exposure-radar');
+    const logo = page.getByRole('navigation', { name: 'Main' }).locator('a[href="/#home"]').first();
+    await expect(logo).toHaveAccessibleName('MI. Home page');
+    await logo.click();
+    await expect(page).toHaveURL(/\/#home$/);
+  });
+
   test('every home "Case study" button opens its project page', async ({ page }) => {
     for (const p of projects) {
       await page.goto('/');

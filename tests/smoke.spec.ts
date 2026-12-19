@@ -157,7 +157,7 @@ test.describe('project pages', () => {
         ).toBe(0);
       });
     }
-    for (const width of [390, 768, 1440]) {
+    for (const width of PROJECT_WIDTHS) {
       test(`${p.slug} has no serious or critical accessibility violations at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/projects/${p.slug}`);

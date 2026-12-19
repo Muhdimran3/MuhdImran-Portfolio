@@ -4,7 +4,7 @@ import { profile } from './profile';
 // UI copy for the home page, taken from the approved mockup
 // (docs/design-reference/home-page.mockup.html). Components never hard-code text.
 export const site: SiteCopy = {
-  logo: { text: 'MI', homeLabel: 'Back to top' },
+  logo: { text: 'MI', homeLabel: 'Home page' },
   nav: [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
