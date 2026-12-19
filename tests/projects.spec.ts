@@ -62,3 +62,34 @@ test.describe('project pages', () => {
     await expect(page.locator('main section').first()).toHaveCSS('z-index', '1');
   });
 });
+
+test.describe('project screenshots', () => {
+  test('screen projects: main screenshot with caption only when there is one', async ({ page }) => {
+    for (const slug of ['exposure-radar', 'apac-claims']) {
+      const p = projects.find((x) => x.slug === slug)!;
+      await page.goto(`/projects/${slug}`);
+      const fig = page.getByRole('region', { name: 'Screenshots' }).locator('figure');
+      await expect(fig.getByRole('img', { name: p.images[0].alt })).toBeVisible();
+      if (p.images[0].caption) await expect(fig.locator('figcaption')).toHaveText(p.images[0].caption);
+      else await expect(fig.locator('figcaption')).toHaveCount(0);
+    }
+  });
+
+  test('Pocket Doctor: every phone screen in a gallery, loaded at phone proportions', async ({ page }) => {
+    const p = projects.find((x) => x.slug === 'pocket-doctor')!;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/projects/pocket-doctor');
+    const items = page.getByRole('region', { name: 'Screenshots' }).getByRole('listitem');
+    await expect(items).toHaveCount(p.images.length);
+    for (const [i, img] of p.images.entries()) {
+      const el = items.nth(i).getByRole('img', { name: img.alt });
+      await el.scrollIntoViewIfNeeded();
+      await expect.poll(() => el.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+      const b = (await el.boundingBox())!;
+      expect(b.height / b.width).toBeCloseTo(img.height / img.width, 1);
+    }
+    const first = (await items.nth(0).boundingBox())!;
+    const last = (await items.nth(4).boundingBox())!;
+    expect(Math.abs(first.y - last.y)).toBeLessThan(2); // one row of 5 on desktop
+  });
+});
