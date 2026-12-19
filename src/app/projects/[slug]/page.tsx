@@ -4,6 +4,7 @@ import { site } from '@content/site';
 import { TopoArea } from '@/components/TopoArea';
 import { ProjectHero } from '@/components/project/ProjectHero';
 import { ProjectMedia } from '@/components/project/ProjectMedia';
+import { ProjectSections } from '@/components/project/ProjectSections';
 import { getProject, projectMetadata } from '@/lib/projects';
 
 // One static page per project in content/projects.ts. With cacheComponents, dynamicParams
@@ -26,6 +27,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
       <TopoArea>
         <ProjectHero project={project} copy={copy} />
         <ProjectMedia project={project} label={copy.screenshots} />
+        <ProjectSections project={project} copy={copy} />
       </TopoArea>
     </main>
   );

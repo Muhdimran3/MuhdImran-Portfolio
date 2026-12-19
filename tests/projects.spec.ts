@@ -93,3 +93,35 @@ test.describe('project screenshots', () => {
     expect(Math.abs(first.y - last.y)).toBeLessThan(2); // one row of 5 on desktop
   });
 });
+
+test.describe('project sections', () => {
+  for (const p of projects) {
+    test(`${p.slug}: problem, work and results in design order`, async ({ page }) => {
+      await page.goto(`/projects/${p.slug}`);
+      const h2 = page.locator('main h2');
+      await expect(h2.nth(0)).toHaveText('The problem');
+      await expect(h2.nth(1)).toHaveText(p.workHeading);
+      await expect(h2.nth(2)).toHaveText('Results');
+      for (const para of p.problem) await expect(page.getByRole('region', { name: 'The problem' })).toContainText(para);
+      const items = page.getByRole('region', { name: p.workHeading }).getByRole('listitem');
+      await expect(items).toHaveText(p.work.map((w) => `${w.title}: ${w.body}`));
+      const results = page.getByRole('region', { name: 'Results' });
+      for (const r of p.results) {
+        await expect(results.getByText(r.value, { exact: true })).toHaveCSS('color', 'rgb(242, 164, 92)');
+        await expect(results.getByText(r.label, { exact: true })).toBeVisible();
+      }
+    });
+  }
+
+  test('problem and work sit beside their headings on laptops, stacked on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/projects/exposure-radar');
+    const region = page.getByRole('region', { name: 'The problem' });
+    const h = (await region.locator('h2').boundingBox())!;
+    const t = (await region.locator('p').first().boundingBox())!;
+    expect(t.x).toBeGreaterThan(h.x + h.width);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const h2 = (await region.locator('h2').boundingBox())!;
+    expect((await region.locator('p').first().boundingBox())!.y).toBeGreaterThan(h2.y + h2.height - 1);
+  });
+});
